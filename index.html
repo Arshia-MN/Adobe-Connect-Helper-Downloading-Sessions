@@ -271,7 +271,7 @@
         <div>
           <h2 class="text-lg font-bold text-white">ادغام صدا و تصویر کلاس (۳ مسیر انتخابی)</h2>
           <p class="text-sm text-slate-400 mt-1">
-            ابتدا فایل <code class="text-cyan-400 font-mono">.zip</code> دانلود شده یا فایل‌های <code class="text-cyan-400 font-mono">.flv</code> استخراج‌شده را اینجا رها کنید تا فایل تصویر و صدا خودکار شناسایی شوند؛ سپس یکی از ۳ مسیر زیر را انتخاب کنید.
+            ابتدا فایل <code class="text-cyan-400 font-mono">.zip</code> دانلود شده یا فایل‌های <code class="text-cyan-400 font-mono">.flv</code> استخراج‌شده را اینجا رها کنید تا حجیم‌ترین فایل تصویر و صدا خودکار شناسایی شوند؛ سپس یکی از ۳ مسیر زیر را انتخاب کنید.
           </p>
         </div>
 
@@ -349,26 +349,31 @@
               id="output-mp4-input"
               type="text"
               dir="ltr"
-              value="final_class.mp4"
+              value="final_class.mkv"
               oninput="updateFFmpegCommand()"
               class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/25 text-slate-100 px-3.5 py-3 text-sm font-mono outline-none transition"
             />
           </div>
         </div>
 
-        <!-- انتخاب حالت کدک صدا و تصویر -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-slate-950/70 border border-slate-800">
-          <div class="text-sm font-medium text-slate-300">حالت کدک خروجی (MP4):</div>
-          <div class="flex flex-wrap items-center gap-4">
-            <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-200">
-              <input type="radio" name="ffmpeg-mode" value="compatible" checked onchange="updateFFmpegCommand()" class="accent-indigo-500" />
-              <span>سازگار با همه پلیرها <code class="font-mono text-cyan-400">(-c:v copy -c:a aac)</code></span>
-            </label>
-            <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-300">
-              <input type="radio" name="ffmpeg-mode" value="fast" onchange="updateFFmpegCommand()" class="accent-cyan-500" />
-              <span>کپی فوری <code class="font-mono text-slate-400">(-c copy)</code></span>
-            </label>
+        <!-- انتخاب حالت کدک و فرمت خروجی (حل کامل خطای vp6f) -->
+        <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-sm font-medium text-slate-300">فرمت و حالت خروجی:</div>
+            <div class="flex flex-wrap items-center gap-4">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-200">
+                <input type="radio" name="ffmpeg-mode" value="fast" checked onchange="onCodecModeChange()" class="accent-cyan-500" />
+                <span>کپی فوری ۲ ثانیه‌ای — <strong>MKV</strong> <code class="font-mono text-cyan-400">(-c copy)</code></span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-200">
+                <input type="radio" name="ffmpeg-mode" value="compatible" onchange="onCodecModeChange()" class="accent-indigo-500" />
+                <span><strong>MP4</strong> استاندارد (موبایل و همه پلیرها) <code class="font-mono text-indigo-400">(libx264 + aac)</code></span>
+              </label>
+            </div>
           </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed">
+            نکته فنی: فایل‌های ادوبی کانکت معمولاً از کدک <code dir="ltr" class="font-mono text-slate-300">vp6f</code> استفاده می‌کنند که بدون تبدیل فقط در فرمت <strong>MKV</strong> (پخش در VLC / PotPlayer) ذخیره می‌شود. برای پخش روی موبایل یا تلگرام، گزینه <strong>MP4 استاندارد</strong> را انتخاب کنید.
+          </p>
         </div>
 
         <!-- انتخابگر ۳ مسیر ادغام -->
@@ -427,7 +432,7 @@
               </svg>
               <div>
                 <strong class="font-bold text-emerald-200">پیشنهادی برای کلاس‌های حجیم:</strong>
-                نصب با دستور <code dir="ltr" class="font-mono text-emerald-300 px-1">winget install Gyan.FFmpeg</code> بی‌رقیب است. نگران PATH هم نباشید؛ این دستور خودش به صورت خودکار PATH ویندوز را تنظیم می‌کند (بدون نیاز به دستکاری تنظیمات) و بعد از آن، هر کلاس ۲ ساعته را در حدود ۲ ثانیه و بدون هیچ فشاری به رم سیستم ادغام می‌کند.
+                نصب با دستور <code dir="ltr" class="font-mono text-emerald-300 px-1">winget install Gyan.FFmpeg</code> بی‌رقیب است. نگران PATH هم نباشید؛ این دستور خودش به صورت خودکار PATH ویندوز را تنظیم می‌کند (بدون نیاز به دستکاری تنظیمات) و بعد از آن، هر کلاس ۲ ساعته را در حالت کپی فوری (MKV) در حدود ۲ ثانیه و بدون هیچ فشاری به رم سیستم ادغام می‌کند.
               </div>
             </div>
 
@@ -449,7 +454,7 @@
             <!-- مرحله ۲: دستور ادغام + دانلود .bat استاندارد -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-xs sm:text-sm font-semibold text-slate-200">گام ۲: دستور ادغام فایل‌های انتخاب‌شده</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-200">گام ۲: دستور ادغام فایل‌های انتخاب‌شده (داخل پوشه فایل‌های FLV اجرا کنید)</span>
                 <button
                   type="button"
                   onclick="copyFFmpegCommand()"
@@ -524,8 +529,7 @@
               </svg>
               <div>
                 <strong class="font-bold text-violet-200">بهترین تجربه برای کاربران (بدون نصب و بدون مجوز):</strong>
-                فایل‌ها هیچ‌جا آپلود نمی‌شوند و تمام پردازش داخل خود مرورگر انجام می‌شود. فقط فایل زیپ یا فایل‌های FLV را در کادر بالا رها کنید و دکمه زیر را بزنید.
-                <span class="block text-violet-300/80 mt-1">(توضیح: برای کلاس‌های خیلی حجیم بالای ۵۰۰ مگابایت ممکن است کمی کندتر از روش ۱ باشد.)</span>
+                فایل‌ها هیچ‌جا آپلود نمی‌شوند و تمام پردازش داخل خود مرورگر انجام می‌شود. حالت <strong>کپی فوری (MKV)</strong> ظرف چند ثانیه انجام می‌شود؛ حالت <strong>MP4 استاندارد</strong> به دلیل تبدیل کدک داخل مرورگر کمی زمان‌بر است.
               </div>
             </div>
 
@@ -572,7 +576,7 @@
             <div id="wasm-result-box" class="hidden rounded-xl bg-slate-900 border border-emerald-500/30 p-4 space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="space-y-1">
-                  <div class="text-sm font-bold text-emerald-400">ویدیوی MP4 با موفقیت داخل مرورگر ساخته شد!</div>
+                  <div id="wasm-result-title" class="text-sm font-bold text-emerald-400">فایل ویدیویی با موفقیت داخل مرورگر ساخته شد!</div>
                   <div class="text-xs text-slate-400">
                     حجم فایل نهایی: <span id="wasm-result-size" dir="ltr" class="font-mono text-cyan-300 font-semibold"></span>
                   </div>
@@ -580,15 +584,18 @@
                 <a
                   id="wasm-download-btn"
                   href="#"
-                  download="final_class.mp4"
+                  download="final_class.mkv"
                   class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition shrink-0"
                 >
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
                   </svg>
-                  <span>دانلود فایل MP4</span>
+                  <span id="wasm-download-btn-label">دانلود فایل ویدیو</span>
                 </a>
               </div>
+              <p id="wasm-mkv-note" class="hidden text-xs text-slate-400">
+                فایل خروجی با فرمت MKV آماده است؛ برای تماشای آن از پلیرهای <strong>VLC</strong> یا <strong>PotPlayer</strong> استفاده کنید.
+              </p>
               <video id="wasm-preview-video" controls playsinline class="w-full max-h-[380px] rounded-xl bg-black border border-slate-800"></video>
             </div>
           </div>
@@ -912,6 +919,13 @@
         .replace(/'/g, '&#39;');
     }
 
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 MB';
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+      if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
     function copyToClipboard(text, successMsg = 'در کلیپ‌بورد کپی شد!') {
       try {
         const textarea = document.createElement('textarea');
@@ -1194,7 +1208,12 @@
         }
       }
 
-      const flvList = Array.from(foundEntries.keys()).sort();
+      const flvList = Array.from(foundEntries.keys()).sort((a, b) => {
+        const sizeA = foundEntries.get(a)?.size || 0;
+        const sizeB = foundEntries.get(b)?.size || 0;
+        return sizeB - sizeA; // مرتب‌سازی از حجیم‌ترین به کم‌حجم‌ترین
+      });
+
       if (flvList.length === 0) {
         showToast('هیچ فایل FLV معتبری پیدا نشد.', 'error');
         return;
@@ -1213,31 +1232,36 @@
       audioSelect.innerHTML = '';
 
       let bestVideo = '';
+      let bestVideoSize = -1;
       let bestAudio = '';
-      let largestFile = '';
-      let maxSize = -1;
+      let bestAudioSize = -1;
+      let largestFile = flvList[0] || '';
 
       flvList.forEach((name) => {
         const lower = name.toLowerCase();
         const isScreen = lower.includes('screenshare');
         const isVoip = lower.includes('cameravoip') || lower.includes('voip');
         const meta = loadedFileSources.get(name);
-        if (meta && meta.size > maxSize) {
-          maxSize = meta.size;
-          largestFile = name;
-        }
+        const size = meta ? meta.size || 0 : 0;
+        const sizeTag = size > 0 ? ` (${formatBytes(size)})` : '';
 
-        if (!bestVideo && isScreen) bestVideo = name;
-        if (!bestAudio && isVoip) bestAudio = name;
+        if (isScreen && size > bestVideoSize) {
+          bestVideoSize = size;
+          bestVideo = name;
+        }
+        if (isVoip && size > bestAudioSize) {
+          bestAudioSize = size;
+          bestAudio = name;
+        }
 
         const vOpt = document.createElement('option');
         vOpt.value = name;
-        vOpt.textContent = isScreen ? `★ ${name} (تصویر صفحه)` : name;
+        vOpt.textContent = isScreen ? `★ ${name}${sizeTag} [تصویر]` : `${name}${sizeTag}`;
         videoSelect.appendChild(vOpt);
 
         const aOpt = document.createElement('option');
         aOpt.value = name;
-        aOpt.textContent = isVoip ? `★ ${name} (صدای استاد)` : name;
+        aOpt.textContent = isVoip ? `★ ${name}${sizeTag} [صدا]` : `${name}${sizeTag}`;
         audioSelect.appendChild(aOpt);
       });
 
@@ -1247,7 +1271,7 @@
 
       const statusBar = document.getElementById('zip-status-bar');
       const statusText = document.getElementById('zip-status-text');
-      statusText.textContent = `${flvList.length} فایل FLV ${fromZip ? 'از داخل فایل ZIP' : ''} شناسایی شد و آماده پردازش است.`;
+      statusText.textContent = `${flvList.length} فایل FLV ${fromZip ? 'از داخل فایل ZIP' : ''} شناسایی شد و حجیم‌ترین فایل صدا و تصویر انتخاب شدند.`;
       statusBar.classList.remove('hidden');
 
       // فعال کردن دکمه ادغام داخل مرورگر
@@ -1255,11 +1279,11 @@
       const wasmLabel = document.getElementById('btn-wasm-label');
       if (wasmBtn && wasmLabel) {
         wasmBtn.disabled = false;
-        wasmLabel.textContent = 'شروع ادغام داخل مرورگر (ساخت فایل MP4)';
+        wasmLabel.textContent = 'شروع ادغام داخل مرورگر';
       }
 
       updateFFmpegCommand();
-      showToast('فایل‌های صدا و تصویر با موفقیت شناسایی شدند.', 'success');
+      showToast('فایل‌های صدا و تصویر بر اساس حجم شناسایی شدند.', 'success');
     }
 
     function resetMergerFiles() {
@@ -1278,15 +1302,27 @@
       updateFFmpegCommand();
     }
 
+    function onCodecModeChange() {
+      const mode = document.querySelector('input[name="ffmpeg-mode"]:checked')?.value || 'fast';
+      const outInput = document.getElementById('output-mp4-input');
+      if (outInput) {
+        const current = (outInput.value || 'final_class').trim();
+        const base = current.replace(/\.(mp4|mkv)$/i, '');
+        outInput.value = mode === 'fast' ? `${base}.mkv` : `${base}.mp4`;
+      }
+      updateFFmpegCommand();
+    }
+
     function getFFmpegArgs() {
       const videoFile = document.getElementById('video-file-select').value || 'screenshare_1.flv';
       const audioFile = document.getElementById('audio-file-select').value || 'cameraVoip_1.flv';
-      let outputFile = (document.getElementById('output-mp4-input').value || 'final_class.mp4').trim();
-      if (!outputFile.toLowerCase().endsWith('.mp4')) {
-        outputFile += '.mp4';
-      }
-      const mode = document.querySelector('input[name="ffmpeg-mode"]:checked')?.value || 'compatible';
-      return { videoFile, audioFile, outputFile, mode };
+      const mode = document.querySelector('input[name="ffmpeg-mode"]:checked')?.value || 'fast';
+      const targetExt = mode === 'fast' ? '.mkv' : '.mp4';
+
+      let outputFile = (document.getElementById('output-mp4-input').value || `final_class${targetExt}`).trim();
+      outputFile = outputFile.replace(/\.(mp4|mkv)$/i, '') + targetExt;
+
+      return { videoFile, audioFile, outputFile, mode, targetExt };
     }
 
     function getFFmpegCommand() {
@@ -1294,7 +1330,7 @@
       if (mode === 'fast') {
         return `ffmpeg -i "${videoFile}" -i "${audioFile}" -c copy "${outputFile}"`;
       }
-      return `ffmpeg -i "${videoFile}" -i "${audioFile}" -c:v copy -c:a aac -b:a 128k "${outputFile}"`;
+      return `ffmpeg -i "${videoFile}" -i "${audioFile}" -c:v libx264 -preset veryfast -crf 23 -c:a aac -b:a 128k "${outputFile}"`;
     }
 
     function updateFFmpegCommand() {
@@ -1335,7 +1371,7 @@
       ].join('\r\n');
 
       triggerTextDownload(batContent, 'merge_class.bat');
-      showToast('فایل merge_class.bat دانلود شد!', 'success');
+      showToast('فایل merge_class.bat دانلود شد! آن را کنار فایل‌های FLV بگذارید و اجرا کنید.', 'success');
     }
 
     function downloadSmartBatFile() {
@@ -1345,7 +1381,9 @@
       }
 
       const { videoFile, audioFile, outputFile, mode } = getFFmpegArgs();
-      const codecArgs = mode === 'fast' ? '-c copy' : '-c:v copy -c:a aac -b:a 128k';
+      const codecArgs = mode === 'fast'
+        ? '-c copy'
+        : '-c:v libx264 -preset veryfast -crf 23 -c:a aac -b:a 128k';
 
       const smartBatContent = [
         '@echo off',
@@ -1460,7 +1498,11 @@
         if (!wasmFFmpegInstance) {
           statusText.textContent = 'در حال دانلود موتور FFmpeg.wasm (فقط بار اول)...';
           appendLog('Loading @ffmpeg/ffmpeg & @ffmpeg/util...');
-          await loadExternalScript('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js');
+
+          const ffmpegBaseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd';
+          const coreBaseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+
+          await loadExternalScript(`${ffmpegBaseURL}/ffmpeg.js`);
           await loadExternalScript('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd/index.js');
 
           const { FFmpeg } = window.FFmpegWASM;
@@ -1474,10 +1516,11 @@
             percentText.textContent = `${pct}%`;
           });
 
-          const baseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+          appendLog('Preparing same-origin Blob URLs for Worker and WASM core...');
           await ffmpeg.load({
-            coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
-            wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+            classWorkerURL: await toBlobURL(`${ffmpegBaseURL}/814.ffmpeg.js`, 'text/javascript'),
+            coreURL: await toBlobURL(`${coreBaseURL}/ffmpeg-core.js`, 'text/javascript'),
+            wasmURL: await toBlobURL(`${coreBaseURL}/ffmpeg-core.wasm`, 'application/wasm'),
           });
 
           wasmFFmpegInstance = ffmpeg;
@@ -1493,54 +1536,76 @@
         await wasmFFmpegInstance.writeFile('input_video.flv', videoData);
         await wasmFFmpegInstance.writeFile('input_audio.flv', audioData);
 
-        statusText.textContent = 'در حال ادغام صدا و تصویر... (لطفاً این تب را نبندید)';
+        const internalOut = mode === 'fast' ? 'output.mkv' : 'output.mp4';
+        const mimeType = mode === 'fast' ? 'video/x-matroska' : 'video/mp4';
+
+        statusText.textContent = mode === 'fast'
+          ? 'در حال ادغام سریع (MKV)...'
+          : 'در حال تبدیل و ادغام به MP4 استاندارد... (لطفاً این تب را نبندید)';
+
         const execArgs = mode === 'fast'
-          ? ['-i', 'input_video.flv', '-i', 'input_audio.flv', '-c', 'copy', 'output.mp4']
-          : ['-i', 'input_video.flv', '-i', 'input_audio.flv', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', 'output.mp4'];
+          ? ['-i', 'input_video.flv', '-i', 'input_audio.flv', '-c', 'copy', internalOut]
+          : ['-i', 'input_video.flv', '-i', 'input_audio.flv', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '23', '-c:a', 'aac', '-b:a', '128k', internalOut];
 
         await wasmFFmpegInstance.exec(execArgs);
 
-        statusText.textContent = 'در حال آماده‌سازی فایل نهایی MP4...';
-        const outData = await wasmFFmpegInstance.readFile('output.mp4');
+        statusText.textContent = 'در حال آماده‌سازی فایل نهایی...';
+        const outData = await wasmFFmpegInstance.readFile(internalOut);
 
         // پاکسازی فایل‌های موقت از حافظه WASM
         try {
           await wasmFFmpegInstance.deleteFile('input_video.flv');
           await wasmFFmpegInstance.deleteFile('input_audio.flv');
-          await wasmFFmpegInstance.deleteFile('output.mp4');
+          await wasmFFmpegInstance.deleteFile(internalOut);
         } catch (_) {}
 
         if (lastWasmObjectUrl) URL.revokeObjectURL(lastWasmObjectUrl);
-        const mp4Blob = new Blob([outData.buffer], { type: 'video/mp4' });
-        lastWasmObjectUrl = URL.createObjectURL(mp4Blob);
+        const outBlob = new Blob([outData.buffer], { type: mimeType });
+        lastWasmObjectUrl = URL.createObjectURL(outBlob);
 
         progressBar.style.width = '100%';
         percentText.textContent = '100%';
         statusText.textContent = 'ادغام با موفقیت انجام شد!';
 
-        document.getElementById('wasm-result-size').textContent = formatBytes(mp4Blob.size);
+        document.getElementById('wasm-result-title').textContent = mode === 'fast'
+          ? 'فایل MKV با موفقیت داخل مرورگر ساخته شد!'
+          : 'ویدیوی MP4 استاندارد با موفقیت داخل مرورگر ساخته شد!';
+        document.getElementById('wasm-download-btn-label').textContent = mode === 'fast'
+          ? 'دانلود فایل MKV'
+          : 'دانلود فایل MP4';
+        document.getElementById('wasm-result-size').textContent = formatBytes(outBlob.size);
+
         const dlBtn = document.getElementById('wasm-download-btn');
         dlBtn.href = lastWasmObjectUrl;
         dlBtn.download = outputFile;
-        document.getElementById('wasm-preview-video').src = lastWasmObjectUrl;
-        resultBox.classList.remove('hidden');
 
-        showToast('فایل MP4 با موفقیت داخل مرورگر ساخته شد!', 'success');
+        const previewVideo = document.getElementById('wasm-preview-video');
+        const mkvNote = document.getElementById('wasm-mkv-note');
+        if (mode === 'fast') {
+          previewVideo.classList.add('hidden');
+          previewVideo.removeAttribute('src');
+          mkvNote.classList.remove('hidden');
+        } else {
+          mkvNote.classList.add('hidden');
+          previewVideo.classList.remove('hidden');
+          previewVideo.src = lastWasmObjectUrl;
+        }
+
+        resultBox.classList.remove('hidden');
+        showToast('فایل ویدیویی با موفقیت داخل مرورگر ساخته شد!', 'success');
       } catch (err) {
         appendLog('ERROR: ' + (err?.message || err));
         statusText.textContent = 'خطا در ادغام داخل مرورگر (گزارش فنی را بررسی کنید).';
         showToast('خطا در ادغام داخل مرورگر. در صورت اجرا با file://، از GitHub Pages یا مسیر ۱ و ۲ استفاده کنید.', 'error');
       } finally {
         btn.disabled = false;
-        btnLabel.textContent = 'شروع ادغام داخل مرورگر (ساخت فایل MP4)';
+        btnLabel.textContent = 'شروع ادغام داخل مرورگر';
       }
     }
 
     // مقداردهی اولیه دستور FFmpeg
     updateFFmpegCommand();
 
-    // =========================================================================
-    // تب ۳: ضبط مستقیم صفحه و صدا (MediaRecorder API)
     // =========================================================================
     // تب ۳: ضبط مستقیم صفحه و صدا (MediaRecorder API + کیفیت + تایمر خودکار)
     // =========================================================================
@@ -1588,13 +1653,6 @@
       const mins = String(Math.floor((safeSec % 3600) / 60)).padStart(2, '0');
       const secs = String(safeSec % 60).padStart(2, '0');
       return `${hrs}:${mins}:${secs}`;
-    }
-
-    function formatBytes(bytes) {
-      if (!bytes || bytes <= 0) return '0 MB';
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-      if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-      return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
     }
 
     function getSelectedQuality() {
