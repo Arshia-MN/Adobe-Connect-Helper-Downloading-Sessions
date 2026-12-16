@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دستیار دانلود ادوبی کانکت</title>
+
+  <!-- فونت فارسی وزیرمتن -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              950: '#020617',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- JSZip CDN برای خواندن لیست فایل‌های داخل ZIP بدون فشار به حافظه -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+    }
+    /* اسکرول‌بار سفارشی برای تم تاریک */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    /* انیمیشن نرم تغییر تب‌ها */
+    .tab-panel {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- پس‌زمینه تزئینی ملایم -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 right-1/4 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -left-24 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- کانتینر اعلان‌های Toast -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- هدر اصلی -->
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 p-[1px] shadow-lg shadow-indigo-500/20 shrink-0">
+          <div class="w-full h-full bg-slate-950 rounded-2xl flex items-center justify-center">
+            <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">دستیار دانلود ادوبی کانکت</h1>
+          <p class="text-xs sm:text-sm text-slate-400">تبدیل لینک، ساخت اسکریپت ادغام FFmpeg و ضبط مستقیم کلاس</p>
+        </div>
+      </div>
+
+      <span class="inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-slate-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        اجرای کاملاً محلی در مرورگر
+      </span>
+    </div>
+  </header>
+
+  <!-- محتوای اصلی -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- نوار تب‌ها -->
+    <nav class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-1.5 bg-slate-900/90 border border-slate-800 rounded-2xl mb-6 shadow-xl shadow-black/20" role="tablist">
+      <button
+        id="tab-btn-1"
+        role="tab"
+        aria-selected="true"
+        onclick="switchTab(1)"
+        class="tab-btn flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-gradient-to-l from-indigo-600 to-cyan-600 text-white shadow-lg shadow-indigo-500/20"
+      >
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+        </svg>
+        <span>۱. تبدیل لینک دانلود</span>
+      </button>
+
+      <button
+        id="tab-btn-2"
+        role="tab"
+        aria-selected="false"
+        onclick="switchTab(2)"
+        class="tab-btn flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-slate-100 hover:bg-slate-800/70"
+      >
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.25 9.75L16.5 12l-2.25 2.25m-4.5 0L7.5 12l2.25-2.25M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z" />
+        </svg>
+        <span>۲. ادغام صدا و تصویر (FFmpeg)</span>
+      </button>
+
+      <button
+        id="tab-btn-3"
+        role="tab"
+        aria-selected="false"
+        onclick="switchTab(3)"
+        class="tab-btn flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-slate-100 hover:bg-slate-800/70"
+      >
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+        <span>۳. ضبط مستقیم کلاس (جایگزین)</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- تب ۱: تبدیل لینک دانلود -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-1" class="tab-panel space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xl shadow-black/20 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-white">تبدیل لینک کلاس ضبط‌شده به لینک دانلود ZIP</h2>
+            <p class="text-sm text-slate-400 mt-1">لینک یک یا چند کلاس ادوبی کانکت را وارد کنید (در حالت دسته‌ای، هر لینک در یک خط).</p>
+          </div>
+          <button
+            type="button"
+            onclick="fillSampleLink()"
+            class="self-start sm:self-auto text-xs font-medium text-cyan-400 hover:text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/15 border border-cyan-500/20 px-3 py-1.5 rounded-xl transition"
+          >
+            درج لینک نمونه
+          </button>
+        </div>
+
+        <!-- باکس نکته مهم -->
+        <div class="flex items-start gap-3 p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-indigo-200 text-xs sm:text-sm leading-relaxed">
+          <svg class="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+          </svg>
+          <div>
+            <strong class="font-bold text-indigo-100">نکته مهم قبل از دانلود:</strong>
+            لینک دانلود را حتماً در <strong>همان مرورگری</strong> باز کنید که در آن وارد سامانه دانشگاه (LMS) شده‌اید (مثلاً اگر کلاس‌ها را با اپرا می‌بینید، لینک را در اپرا باز کنید) و قبلش صفحه پخش کلاس را یک‌بار باز کرده باشید تا نشست (Session) شما فعال باشد.
+          </div>
+        </div>
+
+        <!-- ورودی لینک‌ها -->
+        <div class="space-y-2">
+          <label for="ac-links-input" class="block text-sm font-medium text-slate-300">لینک یا لینک‌های ادوبی کانکت</label>
+          <textarea
+            id="ac-links-input"
+            rows="4"
+            dir="ltr"
+            placeholder="https://lms.university.ac.ir/p12345abcde/?session=breez..."
+            class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 text-slate-100 placeholder-slate-600 p-4 text-sm font-mono transition outline-none resize-y"
+          ></textarea>
+        </div>
+
+        <!-- نام فایل خروجی و دکمه ساخت -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+          <div class="sm:col-span-6 space-y-2">
+            <label for="zip-filename-input" class="block text-sm font-medium text-slate-300">
+              نام فایل خروجی ZIP <span class="text-slate-500 text-xs">(اختیاری - فقط حروف انگلیسی و عدد)</span>
+            </label>
+            <div class="relative flex items-center">
+              <input
+                id="zip-filename-input"
+                type="text"
+                dir="ltr"
+                value="class"
+                placeholder="class"
+                class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/25 text-slate-100 placeholder-slate-600 px-4 py-3 text-sm font-mono transition outline-none"
+              />
+              <span class="absolute right-3 text-xs font-mono text-slate-500 pointer-events-none">.zip</span>
+            </div>
+          </div>
+
+          <div class="sm:col-span-6 flex gap-2.5">
+            <button
+              type="button"
+              onclick="generateDownloadLinks()"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-l from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/20 transition active:scale-[0.99]"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+              </svg>
+              <span>ساخت لینک دانلود</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="clearLinks()"
+              class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition"
+              title="پاک کردن"
+            >
+              پاک‌سازی
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- خروجی لینک‌های ساخته‌شده -->
+      <div id="generated-links-wrapper" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xl shadow-black/20 space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+            لینک‌های مستقیم آماده دانلود
+            <span id="links-count-badge" class="text-xs font-mono bg-slate-800 text-cyan-300 px-2.5 py-0.5 rounded-full">0</span>
+          </h3>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="openAllGeneratedLinks()"
+              class="text-xs font-medium text-indigo-300 hover:text-white bg-indigo-500/15 hover:bg-indigo-600 border border-indigo-500/30 px-3 py-1.5 rounded-xl transition"
+            >
+              باز کردن دسته‌ای همه
+            </button>
+            <button
+              type="button"
+              onclick="copyAllGeneratedLinks()"
+              class="text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl transition"
+            >
+              کپی همه لینک‌ها
+            </button>
+          </div>
+        </div>
+
+        <div id="generated-links-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- تب ۲: ادغام صدا و تصویر (۳ مسیر انتخابی) -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-2" class="tab-panel hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xl shadow-black/20 space-y-6">
+        <div>
+          <h2 class="text-lg font-bold text-white">ادغام صدا و تصویر کلاس (۳ مسیر انتخابی)</h2>
+          <p class="text-sm text-slate-400 mt-1">
+            ابتدا فایل <code class="text-cyan-400 font-mono">.zip</code> دانلود شده یا فایل‌های <code class="text-cyan-400 font-mono">.flv</code> استخراج‌شده را اینجا رها کنید تا فایل تصویر و صدا خودکار شناسایی شوند؛ سپس یکی از ۳ مسیر زیر را انتخاب کنید.
+          </p>
+        </div>
+
+        <!-- ناحیه Drag & Drop -->
+        <div
+          id="drop-zone"
+          class="relative border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-2xl p-8 text-center transition-all duration-200 bg-slate-950/60 cursor-pointer group"
+        >
+          <input
+            id="file-picker"
+            type="file"
+            accept=".zip,.flv"
+            multiple
+            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          />
+          <div class="flex flex-col items-center gap-3 pointer-events-none">
+            <div class="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-800 group-hover:border-indigo-500/50 flex items-center justify-center transition">
+              <svg class="w-7 h-7 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm sm:text-base font-semibold text-slate-200">فایل ZIP یا فایل‌های FLV را اینجا بکشید و رها کنید</p>
+              <p class="text-xs text-slate-500 mt-1">یا برای انتخاب از سیستم کلیک کنید (تمامی پردازش‌ها محلی است و هیچ فایلی آپلود نمی‌شود)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- وضعیت فایل‌های شناسایی‌شده -->
+        <div id="zip-status-bar" class="hidden flex items-center justify-between flex-wrap gap-2 px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm">
+          <div class="flex items-center gap-2 text-emerald-400">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="zip-status-text">فایل‌ها با موفقیت بررسی شدند.</span>
+          </div>
+          <button type="button" onclick="resetMergerFiles()" class="text-slate-400 hover:text-rose-400 transition">پاک کردن لیست</button>
+        </div>
+
+        <!-- انتخاب فایل تصویر، صدا و نام خروجی -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="space-y-2">
+            <label for="video-file-select" class="flex items-center justify-between text-sm font-medium text-slate-300">
+              <span>فایل تصویر صفحه (Video)</span>
+              <span class="text-[11px] text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-md">screenshare</span>
+            </label>
+            <select
+              id="video-file-select"
+              onchange="updateFFmpegCommand()"
+              dir="ltr"
+              class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 text-slate-100 px-3.5 py-3 text-sm font-mono outline-none transition"
+            >
+              <option value="screenshare_1.flv">screenshare_1.flv (پیش‌فرض)</option>
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label for="audio-file-select" class="flex items-center justify-between text-sm font-medium text-slate-300">
+              <span>فایل صدای استاد (Audio)</span>
+              <span class="text-[11px] text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-md">cameraVoip</span>
+            </label>
+            <select
+              id="audio-file-select"
+              onchange="updateFFmpegCommand()"
+              dir="ltr"
+              class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 text-slate-100 px-3.5 py-3 text-sm font-mono outline-none transition"
+            >
+              <option value="cameraVoip_1.flv">cameraVoip_1.flv (پیش‌فرض)</option>
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label for="output-mp4-input" class="block text-sm font-medium text-slate-300">نام فایل ویدیویی خروجی</label>
+            <input
+              id="output-mp4-input"
+              type="text"
+              dir="ltr"
+              value="final_class.mp4"
+              oninput="updateFFmpegCommand()"
+              class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/25 text-slate-100 px-3.5 py-3 text-sm font-mono outline-none transition"
+            />
+          </div>
+        </div>
+
+        <!-- انتخاب حالت کدک صدا و تصویر -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div class="text-sm font-medium text-slate-300">حالت کدک خروجی (MP4):</div>
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-200">
+              <input type="radio" name="ffmpeg-mode" value="compatible" checked onchange="updateFFmpegCommand()" class="accent-indigo-500" />
+              <span>سازگار با همه پلیرها <code class="font-mono text-cyan-400">(-c:v copy -c:a aac)</code></span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-300">
+              <input type="radio" name="ffmpeg-mode" value="fast" onchange="updateFFmpegCommand()" class="accent-cyan-500" />
+              <span>کپی فوری <code class="font-mono text-slate-400">(-c copy)</code></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- انتخابگر ۳ مسیر ادغام -->
+        <div class="space-y-4 pt-2">
+          <div class="text-sm font-bold text-white">مسیر دلخواه خود را برای ادغام انتخاب کنید:</div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- کارت مسیر ۱ -->
+            <button
+              type="button"
+              id="merge-path-btn-1"
+              onclick="switchMergePath(1)"
+              class="text-right p-4 rounded-2xl border border-indigo-500/60 bg-indigo-500/10 transition flex flex-col justify-between gap-2"
+            >
+              <div class="flex items-center justify-between gap-2 w-full">
+                <span class="text-sm font-bold text-white">مسیر ۱: نصب یک‌باره روی سیستم</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 shrink-0">سریع‌ترین</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">پیشنهادی برای کلاس‌های حجیم؛ ادغام کلاس ۲ ساعته در حدود ۲ ثانیه.</p>
+            </button>
+
+            <!-- کارت مسیر ۲ -->
+            <button
+              type="button"
+              id="merge-path-btn-2"
+              onclick="switchMergePath(2)"
+              class="text-right p-4 rounded-2xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 transition flex flex-col justify-between gap-2"
+            >
+              <div class="flex items-center justify-between gap-2 w-full">
+                <span class="text-sm font-bold text-white">مسیر ۲: فایل .bat هوشمند</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 shrink-0">راحت‌ترین آفلاین</span>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">نصب خودکار FFmpeg با مجوز شما و ادغام فقط با یک دابل‌کلیک.</p>
+            </button>
+
+            <!-- کارت مسیر ۳ -->
+            <button
+              type="button"
+              id="merge-path-btn-3"
+              onclick="switchMergePath(3)"
+              class="text-right p-4 rounded-2xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 transition flex flex-col justify-between gap-2"
+            >
+              <div class="flex items-center justify-between gap-2 w-full">
+                <span class="text-sm font-bold text-white">مسیر ۳: ادغام داخل مرورگر</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 shrink-0">بدون نصب</span>
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed">بهترین تجربه برای کاربران در نسخه وب، بدون نیاز به نصب یا مجوز.</p>
+            </button>
+          </div>
+
+          <!-- پنل مسیر ۱: نصب یک‌باره روی سیستم -->
+          <div id="merge-path-panel-1" class="tab-panel rounded-2xl bg-slate-950/80 border border-slate-800 p-5 space-y-5">
+            <div class="flex items-start gap-3 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-100 text-xs sm:text-sm leading-relaxed">
+              <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+              </svg>
+              <div>
+                <strong class="font-bold text-emerald-200">پیشنهادی برای کلاس‌های حجیم:</strong>
+                نصب با دستور <code dir="ltr" class="font-mono text-emerald-300 px-1">winget install Gyan.FFmpeg</code> بی‌رقیب است. نگران PATH هم نباشید؛ این دستور خودش به صورت خودکار PATH ویندوز را تنظیم می‌کند (بدون نیاز به دستکاری تنظیمات) و بعد از آن، هر کلاس ۲ ساعته را در حدود ۲ ثانیه و بدون هیچ فشاری به رم سیستم ادغام می‌کند.
+              </div>
+            </div>
+
+            <!-- مرحله ۱: دستور نصب winget -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-semibold text-slate-200">گام ۱ (فقط یک بار): اجرا در CMD ویندوز</span>
+                <button
+                  type="button"
+                  onclick="copyToClipboard('winget install Gyan.FFmpeg', 'دستور نصب Winget کپی شد!')"
+                  class="text-xs font-medium text-emerald-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl transition"
+                >
+                  کپی دستور نصب
+                </button>
+              </div>
+              <pre dir="ltr" class="w-full overflow-x-auto rounded-xl bg-slate-900 border border-slate-800 p-3.5 text-xs sm:text-sm font-mono text-emerald-300 select-all">winget install Gyan.FFmpeg</pre>
+            </div>
+
+            <!-- مرحله ۲: دستور ادغام + دانلود .bat استاندارد -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-semibold text-slate-200">گام ۲: دستور ادغام فایل‌های انتخاب‌شده</span>
+                <button
+                  type="button"
+                  onclick="copyFFmpegCommand()"
+                  class="text-xs font-medium text-cyan-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl transition"
+                >
+                  کپی دستور ادغام
+                </button>
+              </div>
+              <pre id="ffmpeg-command-box" dir="ltr" class="w-full overflow-x-auto rounded-xl bg-slate-900 border border-slate-800 p-3.5 text-xs sm:text-sm font-mono text-cyan-300 select-all"></pre>
+            </div>
+
+            <button
+              type="button"
+              onclick="downloadBatFile()"
+              class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-gradient-to-l from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/20 transition"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span>دانلود فایل اجرایی استاندارد (merge_class.bat)</span>
+            </button>
+          </div>
+
+          <!-- پنل مسیر ۲: فایل .bat هوشمند (نصب خودکار با مجوز کاربر) -->
+          <div id="merge-path-panel-2" class="tab-panel hidden rounded-2xl bg-slate-950/80 border border-slate-800 p-5 space-y-5">
+            <div class="flex items-start gap-3 p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-100 text-xs sm:text-sm leading-relaxed">
+              <svg class="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+              </svg>
+              <div>
+                <strong class="font-bold text-cyan-200">راحت‌ترین راه آفلاین (فقط یک دابل‌کلیک):</strong>
+                این فایل هوشمند هنگام اجرا ابتدا بررسی می‌کند آیا FFmpeg روی سیستم نصب است یا نه؛ اگر نصب نبود، به صورت خودکار آن را از طریق Winget رسمی ویندوز دانلود و نصب می‌کند و بلافاصله بدون نیاز به بستن پنجره، ویدیوی کلاس را می‌سازد.
+              </div>
+            </div>
+
+            <!-- چک‌باکس مجوز صریح کاربر -->
+            <label class="flex items-start gap-3 p-4 rounded-xl bg-slate-900 border border-slate-700/80 hover:border-cyan-500/50 cursor-pointer transition">
+              <input
+                id="smart-bat-consent"
+                type="checkbox"
+                onchange="toggleSmartBatButton()"
+                class="mt-1 w-4 h-4 rounded accent-cyan-500 shrink-0"
+              />
+              <span class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                مجوز می‌دهم این فایل <code dir="ltr" class="font-mono text-cyan-400">.bat</code> در صورت نبود FFmpeg، آن را به صورت خودکار از طریق Winget ویندوز نصب کرده و سپس فایل‌های کلاس را ادغام کند.
+              </span>
+            </label>
+
+            <button
+              id="btn-download-smart-bat"
+              type="button"
+              disabled
+              onclick="downloadSmartBatFile()"
+              class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-gradient-to-l from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-cyan-500/20 transition"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span>دانلود فایل هوشمند (smart_merge_class.bat)</span>
+            </button>
+
+            <p class="text-xs text-slate-400">
+              نکته: فایل <code dir="ltr" class="font-mono text-slate-300">smart_merge_class.bat</code> را در کنار فایل‌های <code dir="ltr" class="font-mono text-slate-300">.flv</code> استخراج‌شده بگذارید و رویش دابل‌کلیک کنید.
+            </p>
+          </div>
+
+          <!-- پنل مسیر ۳: ادغام مستقیم داخل مرورگر (FFmpeg.wasm) -->
+          <div id="merge-path-panel-3" class="tab-panel hidden rounded-2xl bg-slate-950/80 border border-slate-800 p-5 space-y-5">
+            <div class="flex items-start gap-3 p-4 rounded-xl bg-violet-500/10 border border-violet-500/25 text-violet-100 text-xs sm:text-sm leading-relaxed">
+              <svg class="w-5 h-5 text-violet-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582" />
+              </svg>
+              <div>
+                <strong class="font-bold text-violet-200">بهترین تجربه برای کاربران (بدون نصب و بدون مجوز):</strong>
+                فایل‌ها هیچ‌جا آپلود نمی‌شوند و تمام پردازش داخل خود مرورگر انجام می‌شود. فقط فایل زیپ یا فایل‌های FLV را در کادر بالا رها کنید و دکمه زیر را بزنید.
+                <span class="block text-violet-300/80 mt-1">(توضیح: برای کلاس‌های خیلی حجیم بالای ۵۰۰ مگابایت ممکن است کمی کندتر از روش ۱ باشد.)</span>
+              </div>
+            </div>
+
+            <!-- هشدار پروتکل file:// -->
+            <div id="wasm-file-protocol-warning" class="hidden flex items-start gap-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs sm:text-sm leading-relaxed">
+              <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+              <div>
+                <strong class="font-bold text-amber-100">توجه درباره اجرای مستقیم از روی هارد (<code dir="ltr" class="font-mono">file://</code>):</strong>
+                مرورگرها به دلایل امنیتی اجازه اجرای WebAssembly Worker را در آدرس‌های <code dir="ltr" class="font-mono">file://</code> نمی‌دهند. این مسیر زمانی که فایل HTML را روی <strong>GitHub Pages</strong> یا یک سرور محلی قرار دهید، بدون مشکل کار می‌کند.
+              </div>
+            </div>
+
+            <button
+              id="btn-start-wasm-merge"
+              type="button"
+              disabled
+              onclick="startInBrowserMerge()"
+              class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-gradient-to-l from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-violet-500/20 transition"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+              </svg>
+              <span id="btn-wasm-label">شروع ادغام داخل مرورگر (ابتدا فایل ZIP یا FLV را بالا انتخاب کنید)</span>
+            </button>
+
+            <!-- نوار پیشرفت و لاگ -->
+            <div id="wasm-progress-box" class="hidden space-y-3 p-4 rounded-xl bg-slate-900 border border-slate-800">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <span id="wasm-status-text" class="text-violet-300 font-medium">در حال آماده‌سازی...</span>
+                <span id="wasm-percent-text" dir="ltr" class="font-mono font-bold text-cyan-300">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="wasm-progress-bar" class="h-full bg-gradient-to-l from-violet-500 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <details class="text-xs text-slate-400">
+                <summary class="cursor-pointer hover:text-slate-200 select-none">مشاهده گزارش فنی پردازش (Log)</summary>
+                <pre id="wasm-log-box" dir="ltr" class="mt-2 max-h-36 overflow-y-auto rounded-lg bg-slate-950 border border-slate-800 p-3 font-mono text-[11px] text-slate-400 whitespace-pre-wrap"></pre>
+              </details>
+            </div>
+
+            <!-- نتیجه و پیش‌نمایش ویدیوی ساخته‌شده در مرورگر -->
+            <div id="wasm-result-box" class="hidden rounded-xl bg-slate-900 border border-emerald-500/30 p-4 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="text-sm font-bold text-emerald-400">ویدیوی MP4 با موفقیت داخل مرورگر ساخته شد!</div>
+                  <div class="text-xs text-slate-400">
+                    حجم فایل نهایی: <span id="wasm-result-size" dir="ltr" class="font-mono text-cyan-300 font-semibold"></span>
+                  </div>
+                </div>
+                <a
+                  id="wasm-download-btn"
+                  href="#"
+                  download="final_class.mp4"
+                  class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition shrink-0"
+                >
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                  </svg>
+                  <span>دانلود فایل MP4</span>
+                </a>
+              </div>
+              <video id="wasm-preview-video" controls playsinline class="w-full max-h-[380px] rounded-xl bg-black border border-slate-800"></video>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- تب ۳: ضبط مستقیم کلاس (جایگزین) -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-3" class="tab-panel hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xl shadow-black/20 space-y-6">
+        <!-- هدر تب ۳ و نوار وضعیت زنده -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">ضبط مستقیم کلاس (با تنظیم کیفیت و تایمر خودکار)</h2>
+            <p class="text-sm text-slate-400 mt-1">
+              اگر سرور دانشگاه دانلود فایل ZIP را مسدود کرده است، تب کلاس را با کیفیت دلخواه ضبط و با فرمت <code class="font-mono text-cyan-400">.webm</code> ذخیره کنید.
+            </p>
+          </div>
+
+          <!-- نشانگر وضعیت، تایمر و حجم زنده -->
+          <div class="flex flex-wrap items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 self-start lg:self-auto">
+            <div class="flex items-center gap-2">
+              <span id="rec-dot" class="w-3 h-3 rounded-full bg-slate-600"></span>
+              <span id="rec-status-label" class="text-xs font-medium text-slate-400">آماده ضبط</span>
+            </div>
+            <span class="w-px h-4 bg-slate-800"></span>
+            <div class="flex items-center gap-1.5" title="زمان سپری‌شده">
+              <span class="text-[11px] text-slate-500">سپری‌شده:</span>
+              <span id="rec-timer" dir="ltr" class="font-mono text-sm font-bold text-slate-200 tracking-wider">00:00:00</span>
+            </div>
+            <div id="rec-countdown-wrap" class="hidden items-center gap-1.5 border-r border-slate-800 pr-3" title="زمان باقی‌مانده تا توقف خودکار">
+              <span class="text-[11px] text-amber-400">باقی‌مانده:</span>
+              <span id="rec-countdown" dir="ltr" class="font-mono text-sm font-bold text-amber-300 tracking-wider">00:00:00</span>
+            </div>
+            <div class="flex items-center gap-1.5 border-r border-slate-800 pr-3" title="حجم تقریبی تا این لحظه">
+              <span class="text-[11px] text-slate-500">حجم:</span>
+              <span id="rec-live-size" dir="ltr" class="font-mono text-xs font-semibold text-cyan-300">0 MB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- باکس خطای احتمالی getDisplayMedia -->
+        <div id="rec-error-box" class="hidden p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs sm:text-sm leading-relaxed space-y-1.5">
+          <div class="flex items-center gap-2 font-bold text-rose-300">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            </svg>
+            <span id="rec-error-title">خطا در دسترسی به ضبط صفحه</span>
+          </div>
+          <p id="rec-error-desc"></p>
+        </div>
+
+        <!-- پنل تنظیمات (هنگام ضبط غیرفعال می‌شود) -->
+        <fieldset id="rec-settings-fieldset" class="space-y-6 disabled:opacity-50 disabled:pointer-events-none transition-opacity">
+
+          <!-- ۱. انتخاب پروفایل کیفیت ویدیو -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-bold text-slate-200">پروفایل کیفیت ویدیو</label>
+              <span class="text-xs text-slate-500">تأثیر مستقیم بر رزولوشن، نرخ فریم و حجم خروجی</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <!-- پروفایل کم‌حجم -->
+              <label id="quality-card-low" class="relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer transition">
+                <div class="flex items-start gap-2.5">
+                  <input type="radio" name="rec-quality" value="low" onchange="updateQualityCards()" class="mt-1 accent-cyan-500" />
+                  <div>
+                    <div class="text-sm font-bold text-white">کم‌حجم</div>
+                    <p class="text-xs text-slate-400 mt-0.5">مناسب اسلاید و کلاس طولانی</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px] font-mono text-slate-400" dir="ltr">
+                  <span>720p • 15fps • 800kbps</span>
+                  <span class="text-emerald-400 font-sans font-semibold" dir="rtl">~۳۶۰ مگابایت / ساعت</span>
+                </div>
+              </label>
+
+              <!-- پروفایل متعادل -->
+              <label id="quality-card-balanced" class="relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-indigo-500/60 bg-indigo-500/10 cursor-pointer transition">
+                <div class="flex items-start gap-2.5">
+                  <input type="radio" name="rec-quality" value="balanced" checked onchange="updateQualityCards()" class="mt-1 accent-indigo-500" />
+                  <div>
+                    <div class="text-sm font-bold text-white flex items-center gap-1.5">
+                      متعادل
+                      <span class="text-[10px] font-medium bg-indigo-500/25 text-indigo-200 px-2 py-0.5 rounded-full">پیشنهادی</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">تعادل عالی بین وضوح و حجم</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px] font-mono text-slate-300" dir="ltr">
+                  <span>1080p • 24fps • 2Mbps</span>
+                  <span class="text-cyan-300 font-sans font-semibold" dir="rtl">~۹۰۰ مگابایت / ساعت</span>
+                </div>
+              </label>
+
+              <!-- پروفایل کیفیت بالا -->
+              <label id="quality-card-high" class="relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer transition">
+                <div class="flex items-start gap-2.5">
+                  <input type="radio" name="rec-quality" value="high" onchange="updateQualityCards()" class="mt-1 accent-violet-500" />
+                  <div>
+                    <div class="text-sm font-bold text-white">کیفیت بالا</div>
+                    <p class="text-xs text-slate-400 mt-0.5">شفاف و روان (کدنویسی / ویدیو)</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px] font-mono text-slate-400" dir="ltr">
+                  <span>1080p • 30fps • 4.5Mbps</span>
+                  <span class="text-amber-300 font-sans font-semibold" dir="rtl">~۲ گیگابایت / ساعت</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- ۲. تنظیمات صدا و تایمر توقف خودکار -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- باکس تنظیمات صدا -->
+            <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+              <div class="text-sm font-bold text-slate-200">منابع صدا</div>
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input id="rec-audio-system" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-500" />
+                <div>
+                  <div class="text-xs sm:text-sm font-medium text-slate-200">ضبط صدای تب / سیستم (صدای استاد)</div>
+                  <div class="text-[11px] text-slate-500">در پنجره انتخاب مرورگر، تیک «Share tab audio» را فعال نگه دارید.</div>
+                </div>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input id="rec-audio-mic" type="checkbox" class="w-4 h-4 rounded accent-cyan-500" />
+                <div>
+                  <div class="text-xs sm:text-sm font-medium text-slate-200">ضبط صدای میکروفون (اختیاری)</div>
+                  <div class="text-[11px] text-slate-500">در صورت نیاز به ضبط صدای خودتان هم‌زمان با صدای کلاس.</div>
+                </div>
+              </label>
+            </div>
+
+            <!-- باکس تایمر توقف خودکار -->
+            <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-bold text-slate-200">تایمر توقف خودکار ضبط</div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input id="auto-stop-toggle" type="checkbox" onchange="toggleAutoStopUI()" class="sr-only peer" />
+                  <div class="w-10 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:bg-indigo-600 after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
+                </label>
+              </div>
+
+              <div id="auto-stop-controls" class="space-y-3 opacity-40 pointer-events-none transition-opacity">
+                <!-- دکمه‌های سریع پیش‌فرض -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="setAutoStopPreset(30)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-xs text-slate-200 transition">۳۰ دقیقه</button>
+                  <button type="button" onclick="setAutoStopPreset(60)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-xs text-slate-200 transition">۶۰ دقیقه</button>
+                  <button type="button" onclick="setAutoStopPreset(90)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-xs text-slate-200 transition">۹۰ دقیقه</button>
+                  <button type="button" onclick="setAutoStopPreset(120)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-xs text-slate-200 transition">۱۲۰ دقیقه</button>
+                </div>
+
+                <!-- ورودی دلخواه ساعت و دقیقه -->
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
+                    <input id="auto-stop-hours" type="number" min="0" max="12" value="1" dir="ltr" class="w-full bg-transparent text-sm font-mono text-white outline-none text-center" />
+                    <span class="text-xs text-slate-400 shrink-0">ساعت</span>
+                  </div>
+                  <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
+                    <input id="auto-stop-minutes" type="number" min="0" max="59" value="30" dir="ltr" class="w-full bg-transparent text-sm font-mono text-white outline-none text-center" />
+                    <span class="text-xs text-slate-400 shrink-0">دقیقه</span>
+                  </div>
+                </div>
+
+                <label class="flex items-center gap-2.5 cursor-pointer pt-1">
+                  <input id="auto-download-checkbox" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-500" />
+                  <span class="text-xs text-slate-300">دانلود خودکار فایل ویدیو بلافاصله پس از اتمام تایمر</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- دکمه‌های کنترل ضبط -->
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button
+            id="btn-start-rec"
+            type="button"
+            onclick="startRecording()"
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-l from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/20 transition"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="7" />
+            </svg>
+            <span>شروع ضبط کلاس</span>
+          </button>
+
+          <button
+            id="btn-pause-rec"
+            type="button"
+            onclick="togglePauseRecording()"
+            disabled
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-100 font-semibold text-sm transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5" />
+            </svg>
+            <span id="btn-pause-label">توقف موقت</span>
+          </button>
+
+          <button
+            id="btn-stop-rec"
+            type="button"
+            onclick="stopRecording(false)"
+            disabled
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-rose-600/20 transition"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <rect x="6" y="6" width="12" height="12" rx="2" />
+            </svg>
+            <span>پایان و ذخیره ضبط</span>
+          </button>
+        </div>
+
+        <!-- پیش‌نمایش زنده (بی‌صدا برای جلوگیری از اکو) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>پیش‌نمایش زنده (بی‌صدا برای جلوگیری از اکو)</span>
+            <span id="active-profile-badge" class="font-mono text-cyan-400">1080p • 24fps • 2Mbps</span>
+          </div>
+          <div class="relative aspect-video w-full rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+            <video id="rec-preview" autoplay muted playsinline class="w-full h-full object-contain hidden"></video>
+            <div id="rec-placeholder" class="text-center p-6 space-y-2">
+              <svg class="w-12 h-12 text-slate-700 mx-auto" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
+              </svg>
+              <p class="text-sm text-slate-500">پس از شروع ضبط، پیش‌نمایش صفحه کلاس در اینجا نمایش داده می‌شود.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- بخش خروجی و پلیر ویدیوی ضبط‌شده پس از پایان -->
+        <div id="rec-result-box" class="hidden rounded-2xl bg-slate-950 border border-emerald-500/30 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <h3 class="text-base font-bold text-emerald-400 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                ویدیوی کلاس با موفقیت آماده شد
+              </h3>
+              <p class="text-xs text-slate-400">
+                نام فایل: <span id="rec-result-filename" dir="ltr" class="font-mono text-slate-200"></span> •
+                حجم نهایی: <span id="rec-result-size" dir="ltr" class="font-mono text-cyan-300 font-semibold"></span>
+              </p>
+            </div>
+
+            <a
+              id="rec-download-btn"
+              href="#"
+              download="adobe-connect-class.webm"
+              class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition shrink-0"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span>دانلود ویدیو (.webm)</span>
+            </a>
+          </div>
+
+          <video id="rec-playback-video" controls playsinline class="w-full max-h-[420px] rounded-xl bg-black border border-slate-800"></video>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- فوتر -->
+  <footer class="border-t border-slate-900 py-5 text-center text-xs text-slate-500">
+    ساخته‌شده برای استفاده آموزشی و ذخیره کلاس‌های ضبط‌شده ادوبی کانکت • تمامی پردازش‌ها به صورت محلی در مرورگر شما انجام می‌شود.
+  </footer>
+
+  <!-- اسکریپت اصلی اپلیکیشن -->
+  <script>
+    // =========================================================================
+    // توابع عمومی: اعلان‌های Toast، کپی در کلیپ‌بورد و جابه‌جایی بین تب‌ها
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-500/40 text-rose-100',
+        info: 'bg-slate-900/95 border-indigo-500/40 text-slate-100',
+      };
+
+      const dotColors = {
+        success: 'bg-emerald-400',
+        error: 'bg-rose-400',
+        info: 'bg-cyan-400',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm transition-all duration-300 opacity-0 translate-y-2 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full shrink-0 ${dotColors[type] || dotColors.info}"></span>
+        <span class="leading-relaxed">${escapeHtml(message)}</span>
+      `;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function copyToClipboard(text, successMsg = 'در کلیپ‌بورد کپی شد!') {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        const copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+
+        if (copied) {
+          showToast(successMsg, 'success');
+        } else {
+          showToast('کپی خودکار انجام نشد؛ لطفاً متن را دستی کپی کنید.', 'error');
+        }
+      } catch (err) {
+        showToast('خطا در کپی کردن متن.', 'error');
+      }
+    }
+
+    function switchTab(tabIndex) {
+      const activeBtnClass = 'tab-btn flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-gradient-to-l from-indigo-600 to-cyan-600 text-white shadow-lg shadow-indigo-500/20';
+      const inactiveBtnClass = 'tab-btn flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-slate-100 hover:bg-slate-800/70';
+
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById(`tab-btn-${i}`);
+        const panel = document.getElementById(`tab-panel-${i}`);
+        if (!btn || !panel) continue;
+
+        if (i === tabIndex) {
+          btn.className = activeBtnClass;
+          btn.setAttribute('aria-selected', 'true');
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = inactiveBtnClass;
+          btn.setAttribute('aria-selected', 'false');
+          panel.classList.add('hidden');
+        }
+      }
+    }
+
+    // =========================================================================
+    // تب ۱: تبدیل لینک‌های ادوبی کانکت به لینک مستقیم دانلود ZIP
+    // =========================================================================
+    let generatedLinks = [];
+
+    function fillSampleLink() {
+      document.getElementById('ac-links-input').value =
+        'https://vc2.shirazu.ac.ir/ps6qeyfgcvki/?session=breez123456789';
+      showToast('لینک نمونه درج شد. روی «ساخت لینک دانلود» کلیک کنید.', 'info');
+    }
+
+    function clearLinks() {
+      document.getElementById('ac-links-input').value = '';
+      generatedLinks = [];
+      document.getElementById('generated-links-list').innerHTML = '';
+      document.getElementById('generated-links-wrapper').classList.add('hidden');
+      document.getElementById('links-count-badge').textContent = '0';
+    }
+
+    function buildZipDownloadUrl(rawLine, zipBaseName) {
+      let cleaned = rawLine.trim();
+      if (!cleaned) return null;
+      if (!/^https?:\/\//i.test(cleaned)) {
+        cleaned = 'https://' + cleaned;
+      }
+
+      try {
+        const urlObj = new URL(cleaned);
+        let pathname = urlObj.pathname.replace(/\/+$/, '');
+        // حذف بخش /output/... در صورتی که لینک از قبل تبدیل شده باشد
+        pathname = pathname.replace(/\/output\/.*$/i, '');
+        if (!pathname || pathname === '/') return null;
+
+        return `${urlObj.origin}${pathname}/output/${zipBaseName}.zip?download=zip`;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function generateDownloadLinks() {
+      const rawText = document.getElementById('ac-links-input').value || '';
+      const rawName = (document.getElementById('zip-filename-input').value || 'class').trim();
+      const safeName = rawName.replace(/[^a-zA-Z0-9_-]/g, '') || 'class';
+
+      const lines = rawText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      if (lines.length === 0) {
+        showToast('لطفاً حداقل یک لینک ادوبی کانکت وارد کنید.', 'error');
+        return;
+      }
+
+      const results = [];
+      let invalidCount = 0;
+
+      lines.forEach((line, idx) => {
+        const fileName = lines.length > 1 ? `${safeName}_${idx + 1}` : safeName;
+        const zipUrl = buildZipDownloadUrl(line, fileName);
+        if (zipUrl) {
+          results.push(zipUrl);
+        } else {
+          invalidCount++;
+        }
+      });
+
+      if (results.length === 0) {
+        showToast('هیچ لینک معتبری شناسایی نشد. لطفاً آدرس کامل کلاس را وارد کنید.', 'error');
+        return;
+      }
+
+      generatedLinks = results;
+      const listEl = document.getElementById('generated-links-list');
+      listEl.innerHTML = '';
+
+      results.forEach((link, idx) => {
+        const card = document.createElement('div');
+        card.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950 border border-slate-800';
+        card.innerHTML = `
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="text-[11px] text-slate-500">کلاس شماره ${idx + 1}</div>
+            <div dir="ltr" class="text-xs sm:text-sm font-mono text-cyan-300 truncate select-all" title="${escapeHtml(link)}">${escapeHtml(link)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a
+              href="${escapeHtml(link)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+            >
+              <span>دانلود ZIP</span>
+            </a>
+            <button
+              type="button"
+              onclick="copyToClipboard('${escapeHtml(link)}', 'لینک دانلود کپی شد!')"
+              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition"
+            >
+              کپی
+            </button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      document.getElementById('links-count-badge').textContent = String(results.length);
+      document.getElementById('generated-links-wrapper').classList.remove('hidden');
+
+      if (invalidCount > 0) {
+        showToast(`${results.length} لینک ساخته شد (${invalidCount} خط نامعتبر نادیده گرفته شد).`, 'info');
+      } else {
+        showToast(`${results.length} لینک دانلود با موفقیت ساخته شد!`, 'success');
+      }
+    }
+
+    function openAllGeneratedLinks() {
+      if (!generatedLinks.length) return;
+      generatedLinks.forEach((url) => {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+      showToast('در حال باز کردن همه لینک‌ها... (در صورت مسدود شدن، Pop-up مرورگر را مجاز کنید).', 'info');
+    }
+
+    function copyAllGeneratedLinks() {
+      if (!generatedLinks.length) return;
+      copyToClipboard(generatedLinks.join('\n'), 'همه لینک‌های دانلود کپی شدند!');
+    }
+
+    // =========================================================================
+    // تب ۲: بررسی ZIP / FLV و ۳ مسیر ادغام (Winget، Smart BAT، FFmpeg.wasm)
+    // =========================================================================
+    let detectedFlvFiles = [];
+    // نگهداری مرجع فایل‌ها (File یا JSZipObject) برای استفاده در مسیر ۳ (ادغام داخل مرورگر)
+    let loadedFileSources = new Map();
+    let wasmFFmpegInstance = null;
+    let lastWasmObjectUrl = null;
+
+    const dropZone = document.getElementById('drop-zone');
+    const filePicker = document.getElementById('file-picker');
+
+    // نمایش هشدار در صورت اجرا با پروتکل file://
+    if (window.location.protocol === 'file:') {
+      const warnEl = document.getElementById('wasm-file-protocol-warning');
+      if (warnEl) warnEl.classList.remove('hidden');
+    }
+
+    function switchMergePath(pathIndex) {
+      const activeClasses = {
+        1: 'text-right p-4 rounded-2xl border border-indigo-500/60 bg-indigo-500/10 transition flex flex-col justify-between gap-2',
+        2: 'text-right p-4 rounded-2xl border border-cyan-500/60 bg-cyan-500/10 transition flex flex-col justify-between gap-2',
+        3: 'text-right p-4 rounded-2xl border border-violet-500/60 bg-violet-500/10 transition flex flex-col justify-between gap-2',
+      };
+      const inactiveClass = 'text-right p-4 rounded-2xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 transition flex flex-col justify-between gap-2';
+
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById(`merge-path-btn-${i}`);
+        const panel = document.getElementById(`merge-path-panel-${i}`);
+        if (i === pathIndex) {
+          btn.className = activeClasses[i];
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = inactiveClass;
+          panel.classList.add('hidden');
+        }
+      }
+    }
+
+    function toggleSmartBatButton() {
+      const checked = document.getElementById('smart-bat-consent').checked;
+      document.getElementById('btn-download-smart-bat').disabled = !checked;
+    }
+
+    ['dragenter', 'dragover'].forEach(evtName => {
+      dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('border-indigo-500', 'bg-indigo-500/10');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evtName => {
+      dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+      });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      const files = Array.from(e.dataTransfer.files || []);
+      handleSelectedFiles(files);
+    });
+
+    filePicker.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      handleSelectedFiles(files);
+      filePicker.value = '';
+    });
+
+    async function handleSelectedFiles(files) {
+      if (!files.length) return;
+
+      const foundEntries = new Map();
+      let zipProcessed = false;
+
+      for (const file of files) {
+        const lower = file.name.toLowerCase();
+        if (lower.endsWith('.zip')) {
+          try {
+            showToast('در حال خواندن لیست فایل‌های داخل ZIP...', 'info');
+            const zip = await JSZip.loadAsync(file);
+            Object.keys(zip.files).forEach((entryName) => {
+              const entry = zip.files[entryName];
+              if (!entry.dir && entryName.toLowerCase().endsWith('.flv')) {
+                const baseName = entryName.split('/').pop();
+                if (baseName) {
+                  foundEntries.set(baseName, {
+                    type: 'zip',
+                    entry: entry,
+                    size: entry._data ? entry._data.uncompressedSize || 0 : 0,
+                  });
+                }
+              }
+            });
+            zipProcessed = true;
+          } catch (err) {
+            showToast('خطا در خواندن فایل ZIP. مطمئن شوید فایل سالم است.', 'error');
+          }
+        } else if (lower.endsWith('.flv')) {
+          foundEntries.set(file.name, {
+            type: 'file',
+            file: file,
+            size: file.size || 0,
+          });
+        }
+      }
+
+      const flvList = Array.from(foundEntries.keys()).sort();
+      if (flvList.length === 0) {
+        showToast('هیچ فایل FLV معتبری پیدا نشد.', 'error');
+        return;
+      }
+
+      loadedFileSources = foundEntries;
+      detectedFlvFiles = flvList;
+      populateFlvDropdowns(flvList, zipProcessed);
+    }
+
+    function populateFlvDropdowns(flvList, fromZip) {
+      const videoSelect = document.getElementById('video-file-select');
+      const audioSelect = document.getElementById('audio-file-select');
+
+      videoSelect.innerHTML = '';
+      audioSelect.innerHTML = '';
+
+      let bestVideo = '';
+      let bestAudio = '';
+      let largestFile = '';
+      let maxSize = -1;
+
+      flvList.forEach((name) => {
+        const lower = name.toLowerCase();
+        const isScreen = lower.includes('screenshare');
+        const isVoip = lower.includes('cameravoip') || lower.includes('voip');
+        const meta = loadedFileSources.get(name);
+        if (meta && meta.size > maxSize) {
+          maxSize = meta.size;
+          largestFile = name;
+        }
+
+        if (!bestVideo && isScreen) bestVideo = name;
+        if (!bestAudio && isVoip) bestAudio = name;
+
+        const vOpt = document.createElement('option');
+        vOpt.value = name;
+        vOpt.textContent = isScreen ? `★ ${name} (تصویر صفحه)` : name;
+        videoSelect.appendChild(vOpt);
+
+        const aOpt = document.createElement('option');
+        aOpt.value = name;
+        aOpt.textContent = isVoip ? `★ ${name} (صدای استاد)` : name;
+        audioSelect.appendChild(aOpt);
+      });
+
+      if (!bestVideo && largestFile) bestVideo = largestFile;
+      if (bestVideo) videoSelect.value = bestVideo;
+      if (bestAudio) audioSelect.value = bestAudio;
+
+      const statusBar = document.getElementById('zip-status-bar');
+      const statusText = document.getElementById('zip-status-text');
+      statusText.textContent = `${flvList.length} فایل FLV ${fromZip ? 'از داخل فایل ZIP' : ''} شناسایی شد و آماده پردازش است.`;
+      statusBar.classList.remove('hidden');
+
+      // فعال کردن دکمه ادغام داخل مرورگر
+      const wasmBtn = document.getElementById('btn-start-wasm-merge');
+      const wasmLabel = document.getElementById('btn-wasm-label');
+      if (wasmBtn && wasmLabel) {
+        wasmBtn.disabled = false;
+        wasmLabel.textContent = 'شروع ادغام داخل مرورگر (ساخت فایل MP4)';
+      }
+
+      updateFFmpegCommand();
+      showToast('فایل‌های صدا و تصویر با موفقیت شناسایی شدند.', 'success');
+    }
+
+    function resetMergerFiles() {
+      detectedFlvFiles = [];
+      loadedFileSources.clear();
+      document.getElementById('video-file-select').innerHTML = '<option value="screenshare_1.flv">screenshare_1.flv (پیش‌فرض)</option>';
+      document.getElementById('audio-file-select').innerHTML = '<option value="cameraVoip_1.flv">cameraVoip_1.flv (پیش‌فرض)</option>';
+      document.getElementById('zip-status-bar').classList.add('hidden');
+      const wasmBtn = document.getElementById('btn-start-wasm-merge');
+      const wasmLabel = document.getElementById('btn-wasm-label');
+      if (wasmBtn && wasmLabel) {
+        wasmBtn.disabled = true;
+        wasmLabel.textContent = 'شروع ادغام داخل مرورگر (ابتدا فایل ZIP یا FLV را بالا انتخاب کنید)';
+      }
+      document.getElementById('wasm-result-box').classList.add('hidden');
+      updateFFmpegCommand();
+    }
+
+    function getFFmpegArgs() {
+      const videoFile = document.getElementById('video-file-select').value || 'screenshare_1.flv';
+      const audioFile = document.getElementById('audio-file-select').value || 'cameraVoip_1.flv';
+      let outputFile = (document.getElementById('output-mp4-input').value || 'final_class.mp4').trim();
+      if (!outputFile.toLowerCase().endsWith('.mp4')) {
+        outputFile += '.mp4';
+      }
+      const mode = document.querySelector('input[name="ffmpeg-mode"]:checked')?.value || 'compatible';
+      return { videoFile, audioFile, outputFile, mode };
+    }
+
+    function getFFmpegCommand() {
+      const { videoFile, audioFile, outputFile, mode } = getFFmpegArgs();
+      if (mode === 'fast') {
+        return `ffmpeg -i "${videoFile}" -i "${audioFile}" -c copy "${outputFile}"`;
+      }
+      return `ffmpeg -i "${videoFile}" -i "${audioFile}" -c:v copy -c:a aac -b:a 128k "${outputFile}"`;
+    }
+
+    function updateFFmpegCommand() {
+      const cmd = getFFmpegCommand();
+      document.getElementById('ffmpeg-command-box').textContent = cmd;
+    }
+
+    function copyFFmpegCommand() {
+      copyToClipboard(getFFmpegCommand(), 'دستور FFmpeg کپی شد!');
+    }
+
+    function triggerTextDownload(content, filename) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadBatFile() {
+      const cmd = getFFmpegCommand();
+      const batContent = [
+        '@echo off',
+        'chcp 65001 >nul',
+        'echo ============================================',
+        'echo   Merging Adobe Connect Audio and Video...',
+        'echo ============================================',
+        '',
+        cmd,
+        '',
+        'echo.',
+        'echo Done! Press any key to close this window.',
+        'pause >nul',
+      ].join('\r\n');
+
+      triggerTextDownload(batContent, 'merge_class.bat');
+      showToast('فایل merge_class.bat دانلود شد!', 'success');
+    }
+
+    function downloadSmartBatFile() {
+      if (!document.getElementById('smart-bat-consent').checked) {
+        showToast('لطفاً ابتدا تیک مجوز نصب خودکار را بزنید.', 'error');
+        return;
+      }
+
+      const { videoFile, audioFile, outputFile, mode } = getFFmpegArgs();
+      const codecArgs = mode === 'fast' ? '-c copy' : '-c:v copy -c:a aac -b:a 128k';
+
+      const smartBatContent = [
+        '@echo off',
+        'setlocal enabledelayedexpansion',
+        'chcp 65001 >nul',
+        'echo =======================================================',
+        'echo   Smart Adobe Connect Merger (Auto-Check FFmpeg)',
+        'echo =======================================================',
+        '',
+        'set "FFMPEG_BIN="',
+        'where ffmpeg >nul 2>&1',
+        'if %errorlevel%==0 (',
+        '    set "FFMPEG_BIN=ffmpeg"',
+        ') else (',
+        '    echo FFmpeg not found on this system.',
+        '    echo Installing Gyan.FFmpeg via Windows Winget...',
+        '    winget install -e --id Gyan.FFmpeg --accept-package-agreements --accept-source-agreements',
+        '    echo.',
+        '    echo Locating installed ffmpeg.exe...',
+        '    if exist "%LOCALAPPDATA%\\Microsoft\\WinGet\\Links\\ffmpeg.exe" (',
+        '        set "FFMPEG_BIN=%LOCALAPPDATA%\\Microsoft\\WinGet\\Links\\ffmpeg.exe"',
+        '    ) else (',
+        '        for /r "%LOCALAPPDATA%\\Microsoft\\WinGet\\Packages" %%F in (ffmpeg.exe) do (',
+        '            if exist "%%F" set "FFMPEG_BIN=%%F"',
+        '        )',
+        '    )',
+        ')',
+        '',
+        'if "%FFMPEG_BIN%"=="" (',
+        '    echo [ERROR] Could not locate ffmpeg.exe automatically.',
+        '    echo Please restart CMD or install FFmpeg manually via: winget install Gyan.FFmpeg',
+        '    pause',
+        '    exit /b 1',
+        ')',
+        '',
+        'echo Using FFmpeg: "%FFMPEG_BIN%"',
+        `echo Merging "${videoFile}" + "${audioFile}" -> "${outputFile}" ...`,
+        `"%FFMPEG_BIN%" -y -i "${videoFile}" -i "${audioFile}" ${codecArgs} "${outputFile}"`,
+        '',
+        'if %errorlevel%==0 (',
+        '    echo.',
+        `    echo [SUCCESS] Video created successfully: "${outputFile}"`,
+        ') else (',
+        '    echo.',
+        '    echo [ERROR] Merge failed. Make sure this .bat file is in the same folder as your .flv files.',
+        ')',
+        'echo.',
+        'pause',
+      ].join('\r\n');
+
+      triggerTextDownload(smartBatContent, 'smart_merge_class.bat');
+      showToast('فایل هوشمند smart_merge_class.bat دانلود شد!', 'success');
+    }
+
+    // بارگذاری پویا اسکریپت‌های FFmpeg.wasm فقط در صورت نیاز
+    function loadExternalScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) {
+          resolve();
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error(`Failed to load ${src}`));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function readSourceAsUint8Array(filename) {
+      const source = loadedFileSources.get(filename);
+      if (!source) throw new Error(`فایل ${filename} در حافظه یافت نشد.`);
+      if (source.type === 'zip') {
+        return await source.entry.async('uint8array');
+      }
+      const buf = await source.file.arrayBuffer();
+      return new Uint8Array(buf);
+    }
+
+    async function startInBrowserMerge() {
+      const { videoFile, audioFile, outputFile, mode } = getFFmpegArgs();
+
+      if (!loadedFileSources.has(videoFile) || !loadedFileSources.has(audioFile)) {
+        showToast('لطفاً ابتدا فایل ZIP یا هر دو فایل FLV صدا و تصویر را بارگذاری کنید.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-start-wasm-merge');
+      const btnLabel = document.getElementById('btn-wasm-label');
+      const progressBox = document.getElementById('wasm-progress-box');
+      const statusText = document.getElementById('wasm-status-text');
+      const percentText = document.getElementById('wasm-percent-text');
+      const progressBar = document.getElementById('wasm-progress-bar');
+      const logBox = document.getElementById('wasm-log-box');
+      const resultBox = document.getElementById('wasm-result-box');
+
+      btn.disabled = true;
+      btnLabel.textContent = 'در حال پردازش داخل مرورگر...';
+      progressBox.classList.remove('hidden');
+      resultBox.classList.add('hidden');
+      logBox.textContent = '';
+      progressBar.style.width = '5%';
+      percentText.textContent = '5%';
+
+      const appendLog = (msg) => {
+        logBox.textContent += msg + '\n';
+        logBox.scrollTop = logBox.scrollHeight;
+      };
+
+      try {
+        if (!wasmFFmpegInstance) {
+          statusText.textContent = 'در حال دانلود موتور FFmpeg.wasm (فقط بار اول)...';
+          appendLog('Loading @ffmpeg/ffmpeg & @ffmpeg/util...');
+          await loadExternalScript('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js');
+          await loadExternalScript('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd/index.js');
+
+          const { FFmpeg } = window.FFmpegWASM;
+          const { toBlobURL } = window.FFmpegUtil;
+
+          const ffmpeg = new FFmpeg();
+          ffmpeg.on('log', ({ message }) => appendLog(message));
+          ffmpeg.on('progress', ({ progress }) => {
+            const pct = Math.min(99, Math.max(10, Math.round((progress || 0) * 100)));
+            progressBar.style.width = `${pct}%`;
+            percentText.textContent = `${pct}%`;
+          });
+
+          const baseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+          await ffmpeg.load({
+            coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
+            wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+          });
+
+          wasmFFmpegInstance = ffmpeg;
+        }
+
+        statusText.textContent = 'در حال خواندن فایل‌های صدا و تصویر...';
+        progressBar.style.width = '15%';
+        percentText.textContent = '15%';
+
+        const videoData = await readSourceAsUint8Array(videoFile);
+        const audioData = await readSourceAsUint8Array(audioFile);
+
+        await wasmFFmpegInstance.writeFile('input_video.flv', videoData);
+        await wasmFFmpegInstance.writeFile('input_audio.flv', audioData);
+
+        statusText.textContent = 'در حال ادغام صدا و تصویر... (لطفاً این تب را نبندید)';
+        const execArgs = mode === 'fast'
+          ? ['-i', 'input_video.flv', '-i', 'input_audio.flv', '-c', 'copy', 'output.mp4']
+          : ['-i', 'input_video.flv', '-i', 'input_audio.flv', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', 'output.mp4'];
+
+        await wasmFFmpegInstance.exec(execArgs);
+
+        statusText.textContent = 'در حال آماده‌سازی فایل نهایی MP4...';
+        const outData = await wasmFFmpegInstance.readFile('output.mp4');
+
+        // پاکسازی فایل‌های موقت از حافظه WASM
+        try {
+          await wasmFFmpegInstance.deleteFile('input_video.flv');
+          await wasmFFmpegInstance.deleteFile('input_audio.flv');
+          await wasmFFmpegInstance.deleteFile('output.mp4');
+        } catch (_) {}
+
+        if (lastWasmObjectUrl) URL.revokeObjectURL(lastWasmObjectUrl);
+        const mp4Blob = new Blob([outData.buffer], { type: 'video/mp4' });
+        lastWasmObjectUrl = URL.createObjectURL(mp4Blob);
+
+        progressBar.style.width = '100%';
+        percentText.textContent = '100%';
+        statusText.textContent = 'ادغام با موفقیت انجام شد!';
+
+        document.getElementById('wasm-result-size').textContent = formatBytes(mp4Blob.size);
+        const dlBtn = document.getElementById('wasm-download-btn');
+        dlBtn.href = lastWasmObjectUrl;
+        dlBtn.download = outputFile;
+        document.getElementById('wasm-preview-video').src = lastWasmObjectUrl;
+        resultBox.classList.remove('hidden');
+
+        showToast('فایل MP4 با موفقیت داخل مرورگر ساخته شد!', 'success');
+      } catch (err) {
+        appendLog('ERROR: ' + (err?.message || err));
+        statusText.textContent = 'خطا در ادغام داخل مرورگر (گزارش فنی را بررسی کنید).';
+        showToast('خطا در ادغام داخل مرورگر. در صورت اجرا با file://، از GitHub Pages یا مسیر ۱ و ۲ استفاده کنید.', 'error');
+      } finally {
+        btn.disabled = false;
+        btnLabel.textContent = 'شروع ادغام داخل مرورگر (ساخت فایل MP4)';
+      }
+    }
+
+    // مقداردهی اولیه دستور FFmpeg
+    updateFFmpegCommand();
+
+    // =========================================================================
+    // تب ۳: ضبط مستقیم صفحه و صدا (MediaRecorder API)
+    // =========================================================================
+    // تب ۳: ضبط مستقیم صفحه و صدا (MediaRecorder API + کیفیت + تایمر خودکار)
+    // =========================================================================
+    const QUALITY_PROFILES = {
+      low: {
+        label: '720p • 15fps • 800kbps',
+        width: 1280,
+        height: 720,
+        frameRate: 15,
+        videoBitsPerSecond: 800000,
+      },
+      balanced: {
+        label: '1080p • 24fps • 2Mbps',
+        width: 1920,
+        height: 1080,
+        frameRate: 24,
+        videoBitsPerSecond: 2000000,
+      },
+      high: {
+        label: '1080p • 30fps • 4.5Mbps',
+        width: 1920,
+        height: 1080,
+        frameRate: 30,
+        videoBitsPerSecond: 4500000,
+      },
+    };
+
+    let displayStream = null;
+    let micStream = null;
+    let audioContext = null;
+    let combinedStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordedBytes = 0;
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+    let autoStopEnabled = false;
+    let remainingSeconds = 0;
+    let stoppedByTimer = false;
+    let lastRecordedObjectUrl = null;
+
+    function formatTime(totalSec) {
+      const safeSec = Math.max(0, Math.floor(totalSec));
+      const hrs = String(Math.floor(safeSec / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((safeSec % 3600) / 60)).padStart(2, '0');
+      const secs = String(safeSec % 60).padStart(2, '0');
+      return `${hrs}:${mins}:${secs}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 MB';
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+      if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    function getSelectedQuality() {
+      const val = document.querySelector('input[name="rec-quality"]:checked')?.value || 'balanced';
+      return QUALITY_PROFILES[val] || QUALITY_PROFILES.balanced;
+    }
+
+    function updateQualityCards() {
+      const val = document.querySelector('input[name="rec-quality"]:checked')?.value || 'balanced';
+      const inactive = 'relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer transition';
+      const activeStyles = {
+        low: 'relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-cyan-500/60 bg-cyan-500/10 cursor-pointer transition',
+        balanced: 'relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-indigo-500/60 bg-indigo-500/10 cursor-pointer transition',
+        high: 'relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-violet-500/60 bg-violet-500/10 cursor-pointer transition',
+      };
+
+      ['low', 'balanced', 'high'].forEach((key) => {
+        const card = document.getElementById(`quality-card-${key}`);
+        if (card) card.className = key === val ? activeStyles[key] : inactive;
+      });
+
+      const badge = document.getElementById('active-profile-badge');
+      if (badge) badge.textContent = QUALITY_PROFILES[val].label;
+    }
+
+    function toggleAutoStopUI() {
+      const checked = document.getElementById('auto-stop-toggle').checked;
+      const controls = document.getElementById('auto-stop-controls');
+      if (checked) {
+        controls.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        controls.classList.add('opacity-40', 'pointer-events-none');
+      }
+    }
+
+    function setAutoStopPreset(totalMinutes) {
+      const hrs = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+      document.getElementById('auto-stop-hours').value = hrs;
+      document.getElementById('auto-stop-minutes').value = mins;
+      showToast(`تایمر روی ${totalMinutes} دقیقه تنظیم شد.`, 'info');
+    }
+
+    function showRecorderError(title, desc) {
+      const box = document.getElementById('rec-error-box');
+      document.getElementById('rec-error-title').textContent = title;
+      document.getElementById('rec-error-desc').textContent = desc;
+      box.classList.remove('hidden');
+    }
+
+    function hideRecorderError() {
+      document.getElementById('rec-error-box').classList.add('hidden');
+    }
+
+    function setRecorderUIState(state) {
+      const dot = document.getElementById('rec-dot');
+      const label = document.getElementById('rec-status-label');
+      const btnStart = document.getElementById('btn-start-rec');
+      const btnPause = document.getElementById('btn-pause-rec');
+      const btnPauseLabel = document.getElementById('btn-pause-label');
+      const btnStop = document.getElementById('btn-stop-rec');
+      const fieldset = document.getElementById('rec-settings-fieldset');
+
+      if (state === 'recording') {
+        dot.className = 'w-3 h-3 rounded-full bg-rose-500 animate-pulse shadow-sm shadow-rose-500';
+        label.textContent = 'REC';
+        label.className = 'text-xs font-extrabold text-rose-400 tracking-wider';
+        btnStart.disabled = true;
+        btnStart.classList.add('opacity-40', 'cursor-not-allowed');
+        btnPause.disabled = false;
+        btnPauseLabel.textContent = 'توقف موقت';
+        btnStop.disabled = false;
+        fieldset.disabled = true;
+      } else if (state === 'paused') {
+        dot.className = 'w-3 h-3 rounded-full bg-amber-400';
+        label.textContent = 'متوقف (موقت)';
+        label.className = 'text-xs font-bold text-amber-300';
+        btnPauseLabel.textContent = 'ادامه ضبط';
+      } else {
+        dot.className = 'w-3 h-3 rounded-full bg-slate-600';
+        label.textContent = 'آماده ضبط';
+        label.className = 'text-xs font-medium text-slate-400';
+        btnStart.disabled = false;
+        btnStart.classList.remove('opacity-40', 'cursor-not-allowed');
+        btnPause.disabled = true;
+        btnPauseLabel.textContent = 'توقف موقت';
+        btnStop.disabled = true;
+        fieldset.disabled = false;
+      }
+    }
+
+    function cleanupMediaStreams() {
+      if (displayStream) {
+        displayStream.getTracks().forEach(t => t.stop());
+        displayStream = null;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      if (audioContext) {
+        audioContext.close().catch(() => {});
+        audioContext = null;
+      }
+      combinedStream = null;
+    }
+
+    async function startRecording() {
+      hideRecorderError();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        showRecorderError(
+          'مرورگر شما از ضبط صفحه پشتیبانی نمی‌کند',
+          'لطفاً از نسخه جدید مرورگرهای Chrome، Edge یا Firefox استفاده کنید. اگر این صفحه را در پیش‌نمایش محدود باز کرده‌اید، فایل HTML را روی سیستم خود ذخیره کرده و مستقیماً در مرورگر باز کنید.'
+        );
+        return;
+      }
+
+      // بررسی تایمر توقف خودکار
+      autoStopEnabled = document.getElementById('auto-stop-toggle').checked;
+      if (autoStopEnabled) {
+        const hrs = parseInt(document.getElementById('auto-stop-hours').value, 10) || 0;
+        const mins = parseInt(document.getElementById('auto-stop-minutes').value, 10) || 0;
+        remainingSeconds = (hrs * 3600) + (mins * 60);
+        if (remainingSeconds <= 0) {
+          showToast('زمان تایمر توقف خودکار باید بیشتر از صفر باشد.', 'error');
+          return;
+        }
+      } else {
+        remainingSeconds = 0;
+      }
+
+      const profile = getSelectedQuality();
+      const wantSystemAudio = document.getElementById('rec-audio-system').checked;
+      const wantMicAudio = document.getElementById('rec-audio-mic').checked;
+
+      try {
+        displayStream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            width: { ideal: profile.width },
+            height: { ideal: profile.height },
+            frameRate: { ideal: profile.frameRate, max: profile.frameRate },
+          },
+          audio: wantSystemAudio,
+        });
+
+        // ترکیب صدای سیستم و میکروفون در صورت فعال بودن میکروفون
+        const tracks = [...displayStream.getVideoTracks()];
+        const sysAudioTracks = displayStream.getAudioTracks();
+
+        if (wantMicAudio) {
+          try {
+            micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          } catch (micErr) {
+            showToast('دسترسی به میکروفون داده نشد؛ ضبط بدون میکروفون ادامه می‌یابد.', 'error');
+          }
+        }
+
+        const micAudioTracks = micStream ? micStream.getAudioTracks() : [];
+
+        if (sysAudioTracks.length > 0 && micAudioTracks.length > 0) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          const dest = audioContext.createMediaStreamDestination();
+          audioContext.createMediaStreamSource(new MediaStream(sysAudioTracks)).connect(dest);
+          audioContext.createMediaStreamSource(new MediaStream(micAudioTracks)).connect(dest);
+          dest.stream.getAudioTracks().forEach(t => tracks.push(t));
+        } else if (sysAudioTracks.length > 0) {
+          sysAudioTracks.forEach(t => tracks.push(t));
+        } else if (micAudioTracks.length > 0) {
+          micAudioTracks.forEach(t => tracks.push(t));
+        }
+
+        combinedStream = new MediaStream(tracks);
+
+        // نمایش پیش‌نمایش زنده
+        const preview = document.getElementById('rec-preview');
+        const placeholder = document.getElementById('rec-placeholder');
+        preview.srcObject = displayStream;
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        document.getElementById('rec-result-box').classList.add('hidden');
+
+        recordedChunks = [];
+        recordedBytes = 0;
+        stoppedByTimer = false;
+        document.getElementById('rec-live-size').textContent = '0 MB';
+
+        const mimeOptions = [
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm',
+        ];
+        const supportedMime = mimeOptions.find(m => MediaRecorder.isTypeSupported(m)) || '';
+        const recorderOptions = { videoBitsPerSecond: profile.videoBitsPerSecond };
+        if (supportedMime) recorderOptions.mimeType = supportedMime;
+
+        mediaRecorder = new MediaRecorder(combinedStream, recorderOptions);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) {
+            recordedChunks.push(e.data);
+            recordedBytes += e.data.size;
+            document.getElementById('rec-live-size').textContent = formatBytes(recordedBytes);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          finalizeRecording();
+        };
+
+        // اگر کاربر از طریق نوار مرورگر اشتراک‌گذاری را قطع کرد
+        displayStream.getVideoTracks()[0].addEventListener('ended', () => {
+          if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            stopRecording(false);
+          }
+        });
+
+        mediaRecorder.start(1000);
+        elapsedSeconds = 0;
+        document.getElementById('rec-timer').textContent = '00:00:00';
+
+        const countdownWrap = document.getElementById('rec-countdown-wrap');
+        if (autoStopEnabled) {
+          countdownWrap.classList.remove('hidden');
+          countdownWrap.classList.add('flex');
+          document.getElementById('rec-countdown').textContent = formatTime(remainingSeconds);
+        } else {
+          countdownWrap.classList.add('hidden');
+          countdownWrap.classList.remove('flex');
+        }
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          if (mediaRecorder && mediaRecorder.state === 'recording') {
+            elapsedSeconds++;
+            document.getElementById('rec-timer').textContent = formatTime(elapsedSeconds);
+
+            if (autoStopEnabled) {
+              remainingSeconds--;
+              document.getElementById('rec-countdown').textContent = formatTime(remainingSeconds);
+              if (remainingSeconds <= 0) {
+                stopRecording(true);
+              }
+            }
+          }
+        }, 1000);
+
+        setRecorderUIState('recording');
+        showToast(`ضبط کلاس با پروفایل (${profile.label}) شروع شد!`, 'success');
+      } catch (err) {
+        cleanupMediaStreams();
+        if (err && err.name === 'NotAllowedError') {
+          showRecorderError(
+            'مجوز ضبط صفحه داده نشد یا محدودیت محیط اجرا وجود دارد',
+            'اگر پنجره انتخاب صفحه را بسته‌اید دوباره تلاش کنید. در صورتی که این ابزار را داخل یک پنجره پیش‌نمایش (iframe) اجرا می‌کنید، برای فعال شدن ضبط صفحه، این فایل HTML را روی سیستم خود ذخیره کرده و مستقیماً با مرورگر کروم یا اج باز کنید.'
+          );
+        } else {
+          showRecorderError(
+            'خطا در شروع ضبط صفحه',
+            'امکان دسترسی به ضبط صفحه وجود نداشت. لطفاً فایل HTML را به صورت محلی در مرورگر دسکتاپ اجرا کنید.'
+          );
+        }
+      }
+    }
+
+    function togglePauseRecording() {
+      if (!mediaRecorder) return;
+      if (mediaRecorder.state === 'recording') {
+        mediaRecorder.pause();
+        setRecorderUIState('paused');
+        showToast('ضبط به صورت موقت متوقف شد.', 'info');
+      } else if (mediaRecorder.state === 'paused') {
+        mediaRecorder.resume();
+        setRecorderUIState('recording');
+        showToast('ضبط ادامه یافت.', 'success');
+      }
+    }
+
+    function stopRecording(triggeredByTimer = false) {
+      stoppedByTimer = triggeredByTimer;
+      clearInterval(timerInterval);
+
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      cleanupMediaStreams();
+      setRecorderUIState('idle');
+    }
+
+    function finalizeRecording() {
+      const preview = document.getElementById('rec-preview');
+      const placeholder = document.getElementById('rec-placeholder');
+      preview.srcObject = null;
+      preview.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+
+      if (recordedChunks.length === 0) return;
+
+      if (lastRecordedObjectUrl) {
+        URL.revokeObjectURL(lastRecordedObjectUrl);
+      }
+
+      const blob = new Blob(recordedChunks, { type: 'video/webm' });
+      lastRecordedObjectUrl = URL.createObjectURL(blob);
+      const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      const filename = `adobe-connect-class-${timestamp}.webm`;
+
+      // نمایش پلیر و اطلاعات خروجی
+      const resultBox = document.getElementById('rec-result-box');
+      const playbackVideo = document.getElementById('rec-playback-video');
+      const downloadBtn = document.getElementById('rec-download-btn');
+
+      document.getElementById('rec-result-filename').textContent = filename;
+      document.getElementById('rec-result-size').textContent = formatBytes(blob.size);
+      playbackVideo.src = lastRecordedObjectUrl;
+      downloadBtn.href = lastRecordedObjectUrl;
+      downloadBtn.download = filename;
+      resultBox.classList.remove('hidden');
+
+      const shouldAutoDownload = stoppedByTimer
+        ? document.getElementById('auto-download-checkbox').checked
+        : true;
+
+      if (shouldAutoDownload) {
+        const a = document.createElement('a');
+        a.href = lastRecordedObjectUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      if (stoppedByTimer) {
+        showToast('تایمر به پایان رسید! ضبط خودکار متوقف و ویدیو آماده شد.', 'success');
+      } else {
+        showToast('ضبط پایان یافت و ویدیو با موفقیت آماده شد!', 'success');
+      }
+    }
+
+    // مقداردهی اولیه کارت‌های کیفیت
+    updateQualityCards();
+  </script>
+</body>
+</html>
