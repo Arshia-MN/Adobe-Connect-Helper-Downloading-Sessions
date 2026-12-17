@@ -332,6 +332,18 @@
             </div>
             <button type="button" onclick="resetMergerFiles()" class="text-slate-400 hover:text-rose-400 transition">تغییر فایل</button>
           </div>
+
+          <!-- هشدار انتخاب دستی فایل‌ها در صورت نبود XML یا نام‌گذاری متفاوت -->
+          <div id="manual-selection-warning" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed">
+            <strong class="font-bold text-amber-100">توجه:</strong>
+            اطلاعات زمان‌بندی خودکار (XML) در این فایل یافت نشد یا نام فایل‌ها غیرمعمول است. لطفاً از بخش <strong>«تنظیمات پیشرفته»</strong> زیر مطمئن شوید فایل تصویر و صدای استاد درست انتخاب شده‌اند.
+          </div>
+
+          <!-- هشدار انکود مجدد در حالت چند فایل تصویر -->
+          <div id="multi-video-reencode-warning" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed">
+            <strong class="font-bold text-amber-100">نکته درباره زمان پردازش:</strong>
+            در این کلاس چند بخش تصویر جداگانه (قطع و وصل شدن اشتراک صفحه) وجود دارد. برای ترکیب دقیق آن‌ها روی یک تایم‌لاین، ویدیو حتی در حالت «سریع» مجدداً کدگذاری (720p / 10fps) می‌شود که زمان بیشتری می‌برد. برای کلاس‌های طولانی پیشنهاد می‌شود از روش ۲ (ویندوز) یا روش ۳ (مک/لینوکس) استفاده کنید.
+          </div>
         </div>
 
         <!-- قدم ۲: انتخاب فرمت و نام ویدیو -->
@@ -367,6 +379,7 @@
                 dir="ltr"
                 value="final_class.mkv"
                 oninput="updateFFmpegCommand()"
+                onchange="normalizeOutputFilenameInput()"
                 class="w-full rounded-xl bg-slate-900 border border-slate-800 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/25 text-slate-100 px-3.5 py-2.5 text-sm font-mono outline-none transition"
               />
             </div>
@@ -374,7 +387,7 @@
         </div>
 
         <!-- تنظیمات پیشرفته (جمع‌شونده تا کاربر عادی گیج نشود) -->
-        <details class="rounded-xl bg-slate-950/60 border border-slate-800/90 p-4 group">
+        <details id="advanced-settings-details" class="rounded-xl bg-slate-950/60 border border-slate-800/90 p-4 group">
           <summary class="cursor-pointer select-none flex items-center justify-between text-xs sm:text-sm font-medium text-slate-300 hover:text-white">
             <span class="flex items-center gap-2">
               <span>تنظیمات پیشرفته (انتخاب دستی فایل‌ها و تنظیم تأخیر صدا)</span>
@@ -475,7 +488,7 @@
                 <span class="text-sm font-bold text-white">روش ۱: همین‌جا در مرورگر</span>
                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/25 text-violet-200 shrink-0">ساده‌ترین</span>
               </div>
-              <p class="text-xs text-slate-300 leading-relaxed">بدون نیاز به نصب هیچ برنامه‌ای؛ فقط یک کلیک کنید و ویدیو را تحویل بگیرید.</p>
+              <p class="text-xs text-slate-300 leading-relaxed">بدون نیاز به نصب هیچ برنامه‌ای روی همه سیستم‌عامل‌ها؛ فقط یک کلیک کنید.</p>
             </button>
 
             <!-- کارت روش ۲: فایل آماده ویندوز -->
@@ -487,12 +500,12 @@
             >
               <div class="flex items-center justify-between gap-2 w-full">
                 <span class="text-sm font-bold text-white">روش ۲: فایل آماده ویندوز</span>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 shrink-0">کلاس‌های طولانی</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 shrink-0">Windows</span>
               </div>
-              <p class="text-xs text-slate-400 leading-relaxed">یک فایل کوچک دانلود کنید و کنار فایل‌های کلاس دابل‌کلیک کنید.</p>
+              <p class="text-xs text-slate-400 leading-relaxed">مناسب کلاس‌های طولانی در ویندوز؛ با یک دابل‌کلیک خودکار ویدیو می‌سازد.</p>
             </button>
 
-            <!-- کارت روش ۳: اجرای سریع با دستور -->
+            <!-- کارت روش ۳: مک و لینوکس -->
             <button
               type="button"
               id="merge-path-btn-3"
@@ -500,10 +513,10 @@
               class="text-right p-4 rounded-2xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 transition flex flex-col justify-between gap-2"
             >
               <div class="flex items-center justify-between gap-2 w-full">
-                <span class="text-sm font-bold text-white">روش ۳: اجرای سریع با دستور</span>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 shrink-0">حرفه‌ای</span>
+                <span class="text-sm font-bold text-white">روش ۳: مک و لینوکس</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 shrink-0">macOS / Linux</span>
               </div>
-              <p class="text-xs text-slate-400 leading-relaxed">برای کاربرانی که می‌خواهند سریع‌ترین سرعت ممکن را روی سیستم داشته باشند.</p>
+              <p class="text-xs text-slate-400 leading-relaxed">اسکریپت آماده و دستور ترمینال برای ساخت سریع ویدیو در مک و لینوکس.</p>
             </button>
           </div>
 
@@ -511,13 +524,19 @@
           <div id="merge-path-panel-1" class="tab-panel rounded-2xl bg-slate-950/80 border border-slate-800 p-5 space-y-5">
             <div class="p-4 rounded-xl bg-violet-500/10 border border-violet-500/25 text-violet-100 text-xs sm:text-sm leading-relaxed">
               کافی است فایل ZIP را در کادر بالا انتخاب کرده باشید و روی دکمه زیر بزنید. همه کارها داخل مرورگر خودتان انجام می‌شود و هیچ فایلی به اینترنت ارسال نمی‌شود.
-              <span class="block text-violet-300/80 mt-1">(اگر کلاس خیلی طولانی و بالای ۵۰۰ مگابایت است، روش ۲ سریع‌تر است.)</span>
+              <span class="block text-violet-300/80 mt-1">(اگر کلاس خیلی طولانی و بالای ۴۰۰ مگابایت است، در ویندوز از روش ۲ و در مک/لینوکس از روش ۳ استفاده کنید.)</span>
+            </div>
+
+            <!-- هشدار حجم بالا برای مرورگر -->
+            <div id="wasm-large-file-warning" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs sm:text-sm leading-relaxed">
+              <strong class="font-bold text-amber-100">هشدار حجم بالا:</strong>
+              حجم فایل‌های ورودی این کلاس زیاد است (<span id="wasm-large-file-size" dir="ltr" class="font-mono font-bold"></span>). پردازش داخل مرورگر ممکن است حافظه رم را پر کند؛ پیشنهاد می‌شود از <strong>روش ۲ (ویندوز)</strong> یا <strong>روش ۳ (مک/لینوکس)</strong> استفاده کنید.
             </div>
 
             <!-- هشدار باز کردن مستقیم از هارد -->
             <div id="wasm-file-protocol-warning" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs sm:text-sm leading-relaxed">
               <strong class="font-bold text-amber-100">نکته:</strong>
-              این روش فقط زمانی که سایت را از طریق لینک اینترنتی باز کرده باشید کار می‌کند. اگر فایل را مستقیم از روی کامپیوتر باز کرده‌اید، از <strong>روش ۲</strong> استفاده کنید.
+              این روش فقط زمانی که سایت را از طریق لینک اینترنتی باز کرده باشید کار می‌کند. اگر فایل را مستقیم از روی کامپیوتر باز کرده‌اید، از <strong>روش ۲</strong> (ویندوز) یا <strong>روش ۳</strong> (مک/لینوکس) استفاده کنید.
             </div>
 
             <button
@@ -614,31 +633,72 @@
             </button>
           </div>
 
-          <!-- پنل روش ۳: اجرای سریع با دستور (کاربران حرفه‌ای) -->
+          <!-- پنل روش ۳: مک و لینوکس (macOS / Linux) -->
           <div id="merge-path-panel-3" class="tab-panel hidden rounded-2xl bg-slate-950/80 border border-slate-800 p-5 space-y-5">
-            <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-100 text-xs sm:text-sm leading-relaxed">
-              اگر قبلاً FFmpeg را نصب کرده‌اید یا می‌خواهید یک‌بار نصبش کنید، این روش سریع‌ترین عملکرد را برای کلاس‌های چندساعته دارد.
+            <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-100 text-xs sm:text-sm space-y-2 leading-relaxed">
+              <div class="font-bold text-emerald-200">طرز استفاده (۴ قدم ساده در مک و لینوکس):</div>
+              <ol class="list-decimal list-inside space-y-1 text-emerald-100/90">
+                <li>فایل ZIP دانلودشده را <strong>از حالت فشرده خارج (Extract)</strong> کنید.</li>
+                <li>اگر قبلاً <strong>FFmpeg</strong> روی سیستم نصب ندارید، یک‌بار دستور نصب مخصوص سیستم خود را در <strong>Terminal</strong> اجرا کنید.</li>
+                <li>فایل اسکریپت <strong>merge_class.sh</strong> را از دکمه زیر دانلود کرده و داخل همان پوشه کنار فایل‌های استخراج‌شده بگذارید.</li>
+                <li>در Terminal داخل همان پوشه دستور <code dir="ltr" class="px-1.5 py-0.5 rounded bg-slate-900 text-emerald-300 font-mono">bash merge_class.sh</code> را اجرا کنید (یا دستور مستقیم پایین را در همان پوشه بزنید).</li>
+              </ol>
             </div>
 
-            <!-- گام ۱: دستور نصب -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs sm:text-sm font-semibold text-slate-200">۱. نصب یک‌باره در CMD ویندوز:</span>
-                <button
-                  type="button"
-                  onclick="copyToClipboard('winget install Gyan.FFmpeg', 'دستور نصب کپی شد!')"
-                  class="text-xs font-medium text-emerald-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl transition"
-                >
-                  کپی دستور
-                </button>
+            <!-- گام ۱: دستورات نصب FFmpeg روی مک و لینوکس -->
+            <div class="space-y-2.5">
+              <div class="text-xs sm:text-sm font-semibold text-slate-200">۱. نصب یک‌باره FFmpeg (فقط در صورت نصب نبودن):</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-300">macOS (با Homebrew)</span>
+                    <button type="button" onclick="copyToClipboard('brew install ffmpeg', 'دستور نصب macOS کپی شد!')" class="text-[11px] text-emerald-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg transition">کپی</button>
+                  </div>
+                  <pre dir="ltr" class="overflow-x-auto text-xs font-mono text-emerald-300 select-all">brew install ffmpeg</pre>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-300">Ubuntu / Debian</span>
+                    <button type="button" onclick="copyToClipboard('sudo apt update && sudo apt install -y ffmpeg', 'دستور نصب Ubuntu/Debian کپی شد!')" class="text-[11px] text-emerald-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg transition">کپی</button>
+                  </div>
+                  <pre dir="ltr" class="overflow-x-auto text-xs font-mono text-emerald-300 select-all">sudo apt update && sudo apt install -y ffmpeg</pre>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-300">Fedora</span>
+                    <button type="button" onclick="copyToClipboard('sudo dnf install -y ffmpeg', 'دستور نصب Fedora کپی شد!')" class="text-[11px] text-emerald-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg transition">کپی</button>
+                  </div>
+                  <pre dir="ltr" class="overflow-x-auto text-xs font-mono text-emerald-300 select-all">sudo dnf install -y ffmpeg</pre>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-300">Arch Linux</span>
+                    <button type="button" onclick="copyToClipboard('sudo pacman -S ffmpeg', 'دستور نصب Arch کپی شد!')" class="text-[11px] text-emerald-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg transition">کپی</button>
+                  </div>
+                  <pre dir="ltr" class="overflow-x-auto text-xs font-mono text-emerald-300 select-all">sudo pacman -S ffmpeg</pre>
+                </div>
               </div>
-              <pre dir="ltr" class="w-full overflow-x-auto rounded-xl bg-slate-900 border border-slate-800 p-3.5 text-xs sm:text-sm font-mono text-emerald-300 select-all">winget install Gyan.FFmpeg</pre>
             </div>
 
-            <!-- گام ۲: دستور ساخت ویدیو -->
+            <!-- گام ۲: دانلود اسکریپت آماده .sh -->
+            <button
+              type="button"
+              onclick="downloadShFile()"
+              class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-gradient-to-l from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 transition"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span>دانلود اسکریپت آماده مک و لینوکس (merge_class.sh)</span>
+            </button>
+
+            <!-- گام ۳: دستور مستقیم ترمینال (ایمن‌شده برای zsh و bash) -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-xs sm:text-sm font-semibold text-slate-200">۲. دستور ساخت ویدیو (داخل پوشه فایل‌های استخراج‌شده):</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-200">یا اجرای مستقیم در Terminal (داخل پوشه فایل‌های استخراج‌شده):</span>
                 <button
                   type="button"
                   onclick="copyFFmpegCommand()"
@@ -649,17 +709,6 @@
               </div>
               <pre id="ffmpeg-command-box" dir="ltr" class="w-full overflow-x-auto rounded-xl bg-slate-900 border border-slate-800 p-3.5 text-xs sm:text-sm font-mono text-cyan-300 select-all"></pre>
             </div>
-
-            <button
-              type="button"
-              onclick="downloadBatFile()"
-              class="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-gradient-to-l from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/20 transition"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-              </svg>
-              <span>دانلود فایل اجرایی (merge_class.bat)</span>
-            </button>
           </div>
         </div>
       </div>
@@ -701,7 +750,7 @@
           </div>
         </div>
 
-        <!-- باکس خطای احتمالی getDisplayMedia -->
+        <!-- باکس خطای احتمالی getDisplayMedia / MediaRecorder -->
         <div id="rec-error-box" class="hidden p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs sm:text-sm leading-relaxed space-y-1.5">
           <div class="flex items-center gap-2 font-bold text-rose-300">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -927,7 +976,7 @@
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
               </svg>
-              <span>دانلود ویدیو (.webm)</span>
+              <span id="rec-download-btn-label">دانلود ویدیو (.webm)</span>
             </a>
           </div>
 
@@ -991,7 +1040,17 @@
         .replace(/'/g, '&#39;');
     }
 
-    function copyToClipboard(text, successMsg = 'در کلیپ‌بورد کپی شد!') {
+    async function copyToClipboard(text, successMsg = 'در کلیپ‌بورد کپی شد!') {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg, 'success');
+          return;
+        }
+      } catch (_) {
+        // ادامه با روش جایگزین
+      }
+
       try {
         const textarea = document.createElement('textarea');
         textarea.value = text;
@@ -1049,6 +1108,20 @@
       if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
       if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
       return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    // پاکسازی سخت‌گیرانه نام فایل خروجی (جلوگیری از Command Injection و اجباری کردن پسوند درست)
+    function sanitizeOutputFilename(rawName, mode) {
+      const forcedExt = mode === 'fast' ? '.mkv' : '.mp4';
+      let cleaned = String(rawName || '').trim();
+      // حذف هرگونه مسیر پوشه و کاراکترهای خطرناک Shell/OS (از جمله $, `, ;, |, &, !, نقل‌قول‌ها و...)
+      cleaned = cleaned.replace(/[\\/:*?"<>|$`!&;|()~^#%'\r\n\t]/g, '_');
+      // حذف پسوندهای قبلی و اجباری کردن پسوند متناسب با حالت انتخابی
+      cleaned = cleaned.replace(/\.(mp4|mkv|webm|flv)$/i, '');
+      // حذف نقطه و فاصله از ابتدا و انتها (جلوگیری از نام‌های مخفی یا نامعتبر در ویندوز)
+      cleaned = cleaned.replace(/^[\s.]+|[\s.]+$/g, '');
+      if (!cleaned) cleaned = 'final_class';
+      return `${cleaned}${forcedExt}`;
     }
 
     // =========================================================================
@@ -1187,6 +1260,7 @@
     };
     let wasmFFmpegInstance = null;
     let lastWasmObjectUrl = null;
+    let isWasmMerging = false;
 
     const dropZone = document.getElementById('drop-zone');
     const filePicker = document.getElementById('file-picker');
@@ -1208,6 +1282,7 @@
         const btn = document.getElementById(`merge-path-btn-${i}`);
         const panel = document.getElementById(`merge-path-panel-${i}`);
         if (!btn || !panel) continue;
+
         if (i === pathIndex) {
           btn.className = activeClasses[i];
           panel.classList.remove('hidden');
@@ -1219,485 +1294,950 @@
     }
 
     function toggleSmartBatButton() {
-      const checked = document.getElementById('smart-bat-consent').checked;
-      document.getElementById('btn-download-smart-bat').disabled = !checked;
+      const consent = document.getElementById('smart-bat-consent');
+      const btn = document.getElementById('btn-download-smart-bat');
+      if (btn && consent) {
+        btn.disabled = !consent.checked;
+      }
     }
 
-    ['dragenter', 'dragover'].forEach((evtName) => {
-      dropZone.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dropZone.classList.add('border-indigo-500', 'bg-indigo-500/10');
+    if (dropZone) {
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add('border-indigo-500', 'bg-indigo-500/10');
+        });
       });
-    });
 
-    ['dragleave', 'drop'].forEach((evtName) => {
-      dropZone.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dropZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+        });
       });
-    });
 
-    dropZone.addEventListener('drop', (e) => {
-      const files = Array.from(e.dataTransfer.files || []);
-      handleSelectedFiles(files);
-    });
+      dropZone.addEventListener('drop', (e) => {
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (files.length) handleSelectedFiles(files);
+      });
+    }
 
-    filePicker.addEventListener('change', (e) => {
-      const files = Array.from(e.target.files || []);
-      handleSelectedFiles(files);
-      filePicker.value = '';
-    });
+    if (filePicker) {
+      filePicker.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length) handleSelectedFiles(files);
+        e.target.value = '';
+      });
+    }
 
-    // استخراج زمان شروع فایل‌های صدا و تصویر از XML داخل ZIP ادوبی کانکت
-    function parseAdobeConnectXml(xmlStrings, availableFlvMap) {
-      const streamStartMap = new Map();
-      let maxTimeMs = 0;
+    // بررسی وجود جریان واقعی ویدیو (تگ ۹) و صدا (تگ ۸) در فایل FLV مطابق با محدوده بررسی FFmpeg (بدون پر کردن رم)
+    function createFlvStreamScanner(stopOnNeed) {
+      const MAX_PROBE_BYTES = 4_500_000; // کمی کمتر از سقف 5MB پیش‌فرض probesize در FFmpeg
+      const NO_HEADER_MAX_MS = 4500;     // محدوده 5 ثانیه پیش‌فرض analyzeduration وقتی هدر جریان را اعلام نکرده
+      const WITH_HEADER_MAX_MS = 45000;  // حداکثر بازه بررسی وقتی هدر وجود جریان را اعلام کرده باشد
 
-      xmlStrings.forEach((xmlText) => {
-        if (!xmlText) return;
-        try {
-          const parser = new DOMParser();
-          const doc = parser.parseFromString(xmlText, 'text/xml');
-          const messages = doc.querySelectorAll('Message');
+      let state = 'HEADER';
+      let buf = new Uint8Array(0);
+      let skipRemaining = 0;
+      let bytesScanned = 0;
+      let headerHasAudio = false;
+      let headerHasVideo = false;
+      let firstMediaTsMs = null;
+      let firstAudioTsMs = null;
+      let firstVideoTsMs = null;
+      let hasVideo = false;
+      let hasAudio = false;
+      let isValidFlv = true;
+      let done = false;
 
-          messages.forEach((msg) => {
-            const timeVal = parseFloat(msg.getAttribute('time') || '0');
-            if (!isNaN(timeVal) && timeVal > maxTimeMs) {
-              maxTimeMs = timeVal;
+      function concatBytes(a, b) {
+        if (!a.length) return b;
+        const out = new Uint8Array(a.length + b.length);
+        out.set(a, 0);
+        out.set(b, a.length);
+        return out;
+      }
+
+      function feed(chunk) {
+        if (done || !chunk || !chunk.length) return true;
+        bytesScanned += chunk.length;
+
+        let offset = 0;
+        if (skipRemaining > 0) {
+          if (chunk.length <= skipRemaining) {
+            skipRemaining -= chunk.length;
+            if (bytesScanned >= MAX_PROBE_BYTES) done = true;
+            return done;
+          }
+          offset = skipRemaining;
+          skipRemaining = 0;
+        }
+
+        const slice = offset > 0 ? chunk.subarray(offset) : chunk;
+        buf = concatBytes(buf, slice);
+
+        while (!done) {
+          if (state === 'HEADER') {
+            if (buf.length < 9) break;
+            // بررسی امضای استاندارد FLV
+            if (buf[0] !== 0x46 || buf[1] !== 0x4c || buf[2] !== 0x56) {
+              isValidFlv = false;
+              done = true;
+              break;
             }
+            const flags = buf[4];
+            headerHasVideo = (flags & 0x01) !== 0;
+            headerHasAudio = (flags & 0x04) !== 0;
+            const dataOffset = ((buf[5] << 24) | (buf[6] << 16) | (buf[7] << 8) | buf[8]) >>> 0;
+            const headerTotal = Math.max(9, dataOffset) + 4; // + PreviousTagSize0
+            if (buf.length < headerTotal) {
+              skipRemaining = headerTotal - buf.length;
+              buf = new Uint8Array(0);
+              state = 'TAG_HEADER';
+              break;
+            }
+            buf = buf.subarray(headerTotal);
+            state = 'TAG_HEADER';
+          } else if (state === 'TAG_HEADER') {
+            if (buf.length < 11) break;
+            const tagType = buf[0] & 0x1f;
+            const dataSize = (buf[1] << 16) | (buf[2] << 8) | buf[3];
+            const tsLower = (buf[4] << 16) | (buf[5] << 8) | buf[6];
+            const tsExt = buf[7];
+            const tagTsMs = ((tsExt << 24) | tsLower) >>> 0;
 
-            const streamNameNode = msg.querySelector('streamName');
-            if (streamNameNode && streamNameNode.textContent) {
-              let rawName = streamNameNode.textContent.trim();
-              rawName = rawName.replace(/^\/+/, '');
-              const flvName = rawName.toLowerCase().endsWith('.flv') ? rawName : `${rawName}.flv`;
+            if (tagType === 8 || tagType === 9) {
+              if (firstMediaTsMs === null) firstMediaTsMs = tagTsMs;
+              const elapsedMs = tagTsMs >= firstMediaTsMs ? (tagTsMs - firstMediaTsMs) : 0;
 
-              if (availableFlvMap.has(flvName)) {
-                const startMs = Math.max(0, Math.round(timeVal || 0));
-                if (!streamStartMap.has(flvName) || startMs < streamStartMap.get(flvName)) {
-                  streamStartMap.set(flvName, startMs);
+              if (tagType === 8 && dataSize > 1) {
+                const maxAllowedAudioMs = headerHasAudio ? WITH_HEADER_MAX_MS : NO_HEADER_MAX_MS;
+                if (elapsedMs <= maxAllowedAudioMs) {
+                  hasAudio = true;
+                  if (firstAudioTsMs === null) firstAudioTsMs = tagTsMs;
+                }
+              } else if (tagType === 9 && dataSize > 1) {
+                const maxAllowedVideoMs = headerHasVideo ? WITH_HEADER_MAX_MS : NO_HEADER_MAX_MS;
+                if (elapsedMs <= maxAllowedVideoMs) {
+                  hasVideo = true;
+                  if (firstVideoTsMs === null) firstVideoTsMs = tagTsMs;
                 }
               }
+
+              // اگر از حداکثر بازه بررسی گذشتیم، اسکن را متوقف کن
+              const maxOverallMs = Math.max(
+                headerHasAudio ? WITH_HEADER_MAX_MS : NO_HEADER_MAX_MS,
+                headerHasVideo ? WITH_HEADER_MAX_MS : NO_HEADER_MAX_MS
+              );
+              if (elapsedMs > maxOverallMs) {
+                done = true;
+                break;
+              }
             }
-          });
-        } catch (_) {
-          // نادیده گرفتن XML نامعتبر
+
+            if (
+              (stopOnNeed === 'video' && hasVideo) ||
+              (stopOnNeed === 'audio' && hasAudio) ||
+              (stopOnNeed === 'both' && hasVideo && hasAudio)
+            ) {
+              done = true;
+              break;
+            }
+
+            const totalSkip = 11 + dataSize + 4; // 11 بایت هدر تگ + بدنه + 4 بایت PreviousTagSize
+            if (buf.length < totalSkip) {
+              skipRemaining = totalSkip - buf.length;
+              buf = new Uint8Array(0);
+              break;
+            }
+            buf = buf.subarray(totalSkip);
+          }
         }
-      });
 
-      const videos = [];
-      const audios = [];
-
-      streamStartMap.forEach((startMs, name) => {
-        const lower = name.toLowerCase();
-        const meta = availableFlvMap.get(name);
-        const size = meta ? meta.size : 0;
-        if (lower.includes('screenshare')) {
-          videos.push({ name, startMs, size });
-        } else if (lower.includes('cameravoip') || lower.includes('voip')) {
-          audios.push({ name, startMs, size });
+        if (bytesScanned >= MAX_PROBE_BYTES) {
+          done = true;
         }
-      });
+        return done;
+      }
 
-      videos.sort((a, b) => a.startMs - b.startMs);
-      audios.sort((a, b) => a.startMs - b.startMs);
-
-      const available = videos.length > 0 && audios.length > 0;
       return {
-        available,
-        totalDurationMs: maxTimeMs,
-        videos,
-        audios,
+        feed,
+        getResult() {
+          return {
+            hasVideo,
+            hasAudio,
+            isValidFlv,
+            firstAudioTsMs: firstAudioTsMs || 0,
+            firstVideoTsMs: firstVideoTsMs || 0,
+          };
+        },
       };
     }
 
-    async function handleSelectedFiles(files) {
-      if (!files.length) return;
-
-      const foundEntries = new Map();
-      const xmlTexts = [];
-      let zipProcessed = false;
-
-      for (const file of files) {
-        const lower = file.name.toLowerCase();
-        if (lower.endsWith('.zip')) {
-          try {
-            showToast('در حال بررسی فایل کلاس...', 'info');
-            const zip = await JSZip.loadAsync(file);
-
-            for (const entryName of Object.keys(zip.files)) {
-              const entry = zip.files[entryName];
-              if (entry.dir) continue;
-              const baseName = entryName.split('/').pop();
-              if (!baseName) continue;
-              const baseLower = baseName.toLowerCase();
-
-              if (baseLower.endsWith('.flv')) {
-                foundEntries.set(baseName, {
-                  type: 'zip',
-                  entry: entry,
-                  size: entry._data ? entry._data.uncompressedSize || 0 : 0,
-                });
-              } else if (baseLower === 'mainstream.xml' || baseLower === 'indexstream.xml') {
-                try {
-                  const text = await entry.async('string');
-                  xmlTexts.push(text);
-                } catch (_) {}
+    function probeZipFlvEntry(entry, stopOnNeed) {
+      return new Promise((resolve) => {
+        try {
+          const scanner = createFlvStreamScanner(stopOnNeed);
+          let settled = false;
+          const helper = entry.internalStream('uint8array');
+          helper
+            .on('data', (chunk) => {
+              if (settled) return;
+              const finished = scanner.feed(chunk);
+              if (finished) {
+                settled = true;
+                try { helper.pause(); } catch (_) {}
+                resolve(scanner.getResult());
               }
-            }
-            zipProcessed = true;
-          } catch (err) {
-            showToast('خطا در خواندن فایل ZIP. مطمئن شوید فایل سالم است.', 'error');
-          }
-        } else if (lower.endsWith('.flv')) {
-          foundEntries.set(file.name, {
-            type: 'file',
-            file: file,
-            size: file.size || 0,
-          });
+            })
+            .on('end', () => {
+              if (settled) return;
+              settled = true;
+              resolve(scanner.getResult());
+            })
+            .on('error', () => {
+              if (settled) return;
+              settled = true;
+              resolve({ hasVideo: true, hasAudio: true, isValidFlv: false, firstAudioTsMs: 0, firstVideoTsMs: 0 });
+            })
+            .resume();
+        } catch (_) {
+          resolve({ hasVideo: true, hasAudio: true, isValidFlv: false, firstAudioTsMs: 0, firstVideoTsMs: 0 });
         }
-      }
+      });
+    }
 
-      const flvList = Array.from(foundEntries.keys()).sort();
-      if (flvList.length === 0) {
-        showToast('هیچ فایل ویدیو یا صدایی داخل فایل انتخابی پیدا نشد.', 'error');
+    async function probeLocalFlvFile(file, stopOnNeed) {
+      try {
+        const scanner = createFlvStreamScanner(stopOnNeed);
+        const maxSlice = Math.min(file.size, 4_500_000);
+        const chunkSize = 256 * 1024;
+        for (let offset = 0; offset < maxSlice; offset += chunkSize) {
+          const slice = file.slice(offset, Math.min(offset + chunkSize, maxSlice));
+          const buf = new Uint8Array(await slice.arrayBuffer());
+          if (scanner.feed(buf)) break;
+        }
+        return scanner.getResult();
+      } catch (_) {
+        return { hasVideo: true, hasAudio: true, isValidFlv: false, firstAudioTsMs: 0, firstVideoTsMs: 0 };
+      }
+    }
+
+    async function probeAllFlvEntries(foundEntries, onProgress) {
+      const entriesList = Array.from(foundEntries.entries());
+      let doneCount = 0;
+
+      for (const [key, meta] of entriesList) {
+        const lower = key.toLowerCase();
+        const stopOnNeed = lower.includes('screenshare')
+          ? 'video'
+          : (lower.includes('cameravoip') || lower.includes('voip'))
+            ? 'audio'
+            : 'both';
+
+        let res;
+        if (meta.type === 'zip') {
+          res = await probeZipFlvEntry(meta.entry, stopOnNeed);
+        } else {
+          res = await probeLocalFlvFile(meta.file, stopOnNeed);
+        }
+
+        // اگر فایل ساختار FLV معتبر داشت، نتیجه دقیق را ثبت کن؛ در غیر این صورت برای احتیاط حذف نکن
+        if (res.isValidFlv) {
+          meta.hasVideo = res.hasVideo;
+          meta.hasAudio = res.hasAudio;
+          meta.firstAudioTsMs = res.firstAudioTsMs || 0;
+          meta.firstVideoTsMs = res.firstVideoTsMs || 0;
+        } else {
+          meta.hasVideo = true;
+          meta.hasAudio = true;
+          meta.firstAudioTsMs = 0;
+          meta.firstVideoTsMs = 0;
+        }
+
+        doneCount++;
+        if (onProgress) onProgress(doneCount, entriesList.length);
+      }
+    }
+
+    function getBaseFilename(pathStr) {
+      const clean = String(pathStr || '').replace(/\\/g, '/');
+      const parts = clean.split('/');
+      return parts[parts.length - 1] || clean;
+    }
+
+    function parseAdobeConnectXml(xmlText, foundEntries) {
+      const emptyResult = { available: false, totalDurationMs: 0, videos: [], audios: [], skippedStreamsCount: 0 };
+      if (!xmlText || !foundEntries || foundEntries.size === 0) return emptyResult;
+
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, 'text/xml');
+        if (doc.querySelector('parsererror')) return emptyResult;
+
+        // ساخت جدول تطبیق هم بر اساس مسیر کامل و هم بر اساس نام پایه (غیرحساس به حروف بزرگ/کوچک)
+        const exactLowerMap = new Map();
+        const baseLowerMap = new Map();
+        for (const [fullKey, meta] of foundEntries.entries()) {
+          const fullLower = fullKey.toLowerCase();
+          exactLowerMap.set(fullLower, fullKey);
+          const baseLower = getBaseFilename(fullKey).toLowerCase();
+          if (!baseLowerMap.has(baseLower)) {
+            baseLowerMap.set(baseLower, fullKey);
+          }
+        }
+
+        function resolveXmlStreamKey(rawName) {
+          const normalized = String(rawName || '').trim().replace(/^\/+/, '').replace(/\\/g, '/');
+          if (!normalized) return null;
+          const withExt = normalized.toLowerCase().endsWith('.flv') ? normalized : `${normalized}.flv`;
+          const lowerFull = withExt.toLowerCase();
+          if (exactLowerMap.has(lowerFull)) return exactLowerMap.get(lowerFull);
+          const lowerBase = getBaseFilename(lowerFull);
+          if (baseLowerMap.has(lowerBase)) return baseLowerMap.get(lowerBase);
+          return null;
+        }
+
+        const startTimes = new Map();
+        let maxTimeMs = 0;
+
+        const messages = doc.querySelectorAll('Message');
+        messages.forEach((msg) => {
+          const tVal = parseFloat(msg.getAttribute('time') || '0');
+          if (Number.isFinite(tVal) && tVal > maxTimeMs) {
+            maxTimeMs = tVal;
+          }
+
+          const streamNodes = msg.querySelectorAll('streamName, name, String');
+          streamNodes.forEach((node) => {
+            const text = (node.textContent || '').trim();
+            if (!text) return;
+            if (!/screenshare|cameravoip|voip/i.test(text)) return;
+
+            const matchedKey = resolveXmlStreamKey(text);
+            if (!matchedKey) return;
+
+            const timeMs = Number.isFinite(tVal) ? Math.max(0, Math.round(tVal)) : 0;
+            if (!startTimes.has(matchedKey) || timeMs < startTimes.get(matchedKey)) {
+              startTimes.set(matchedKey, timeMs);
+            }
+          });
+        });
+
+        const videos = [];
+        const audios = [];
+        let skippedStreamsCount = 0;
+
+        startTimes.forEach((startMs, key) => {
+          const meta = foundEntries.get(key);
+          const size = meta ? (meta.size || 0) : 0;
+          // نادیده گرفتن فایل‌های خالی زیر ۱ کیلوبایت برای جلوگیری از خطای FFmpeg
+          if (size > 0 && size < 1024) {
+            skippedStreamsCount++;
+            return;
+          }
+
+          const lower = key.toLowerCase();
+          if (lower.includes('screenshare')) {
+            if (meta && meta.hasVideo === false) {
+              skippedStreamsCount++;
+              return;
+            }
+            videos.push({ name: key, startMs, size, firstVideoTsMs: (meta && meta.firstVideoTsMs) || 0 });
+          } else if (lower.includes('cameravoip') || lower.includes('voip')) {
+            if (meta && meta.hasAudio === false) {
+              skippedStreamsCount++;
+              return;
+            }
+            audios.push({ name: key, startMs, size, firstAudioTsMs: (meta && meta.firstAudioTsMs) || 0 });
+          }
+        });
+
+        videos.sort((a, b) => a.startMs - b.startMs);
+        audios.sort((a, b) => a.startMs - b.startMs);
+
+        return {
+          available: videos.length > 0 && audios.length > 0,
+          totalDurationMs: Math.round(maxTimeMs),
+          videos,
+          audios,
+          skippedStreamsCount,
+        };
+      } catch (_) {
+        return emptyResult;
+      }
+    }
+
+    async function handleSelectedFiles(files) {
+      if (isWasmMerging) {
+        showToast('لطفاً تا پایان ساخت ویدیوی فعلی صبر کنید.', 'error');
         return;
       }
 
-      loadedFileSources = foundEntries;
-      detectedFlvFiles = flvList;
-      xmlTimeline = parseAdobeConnectXml(xmlTexts, foundEntries);
+      const MAX_ZIP_ENTRIES = 5000;
+      const MAX_XML_BYTES = 30 * 1024 * 1024; // 30MB محافظت در برابر ZIP Bomb روی XML
 
-      populateFlvDropdowns(flvList, zipProcessed);
-      updateXmlSyncUI();
+      const foundEntries = new Map();
+      let xmlText = null;
+      let zipName = '';
+
+      const statusBar = document.getElementById('zip-status-bar');
+      const statusText = document.getElementById('zip-status-text');
+
+      try {
+        for (const file of files) {
+          const lowerName = file.name.toLowerCase();
+          if (lowerName.endsWith('.zip')) {
+            if (typeof JSZip === 'undefined') {
+              showToast('کتابخانه بررسی ZIP بارگذاری نشد؛ اینترنت خود را بررسی کنید.', 'error');
+              resetMergerFiles();
+              return;
+            }
+            zipName = file.name;
+            if (statusBar && statusText) {
+              statusBar.classList.remove('hidden');
+              statusText.textContent = `در حال خواندن ساختار ${file.name}...`;
+            }
+
+            const zip = await JSZip.loadAsync(file);
+            const allZipEntries = Object.values(zip.files);
+            if (allZipEntries.length > MAX_ZIP_ENTRIES) {
+              showToast('تعداد فایل‌های داخل ZIP بیش از حد مجاز است (حداکثر ۵۰۰۰ فایل).', 'error');
+              resetMergerFiles();
+              return;
+            }
+
+            let xmlEntry = null;
+            for (const entry of allZipEntries) {
+              if (entry.dir) continue;
+              const normPath = entry.name.replace(/^\/+/, '');
+              const lowerPath = normPath.toLowerCase();
+              const uncompressedSize = entry._data ? (entry._data.uncompressedSize || 0) : 0;
+
+              if (lowerPath.endsWith('.flv')) {
+                foundEntries.set(normPath, {
+                  type: 'zip',
+                  entry,
+                  size: uncompressedSize,
+                });
+              } else if (
+                lowerPath.endsWith('mainstream.xml') ||
+                lowerPath.endsWith('indexstream.xml')
+              ) {
+                if (!xmlEntry || lowerPath.endsWith('mainstream.xml')) {
+                  xmlEntry = entry;
+                }
+              }
+            }
+
+            if (xmlEntry) {
+              const xmlSize = xmlEntry._data ? (xmlEntry._data.uncompressedSize || 0) : 0;
+              if (xmlSize <= MAX_XML_BYTES) {
+                xmlText = await xmlEntry.async('string');
+              }
+            }
+          } else if (lowerName.endsWith('.flv')) {
+            foundEntries.set(file.name, {
+              type: 'file',
+              file,
+              size: file.size || 0,
+            });
+          }
+        }
+
+        if (foundEntries.size === 0) {
+          showToast('هیچ فایل ویدیویی (.flv) داخل فایل انتخاب‌شده پیدا نشد.', 'error');
+          resetMergerFiles();
+          return;
+        }
+
+        // اسکن سبک هدر/تگ‌های FLV برای تشخیص جریان‌های واقعی صدا و تصویر
+        if (statusBar && statusText) {
+          statusBar.classList.remove('hidden');
+          statusText.textContent = `در حال بررسی جریان‌های صدا و تصویر (${foundEntries.size} فایل)...`;
+        }
+        await probeAllFlvEntries(foundEntries, (done, total) => {
+          if (statusText) {
+            statusText.textContent = `در حال بررسی فایل‌های کلاس (${done} از ${total})...`;
+          }
+        });
+
+        // پاک‌سازی نتایج و تأخیر کلاس قبلی
+        clearWasmResultUI();
+        const offsetInput = document.getElementById('audio-offset-input');
+        if (offsetInput) offsetInput.value = '0';
+
+        loadedFileSources = foundEntries;
+        detectedFlvFiles = Array.from(foundEntries.entries()).map(([name, meta]) => ({
+          name,
+          size: meta.size || 0,
+          hasVideo: meta.hasVideo !== false,
+          hasAudio: meta.hasAudio !== false,
+          firstAudioTsMs: meta.firstAudioTsMs || 0,
+          firstVideoTsMs: meta.firstVideoTsMs || 0,
+        }));
+
+        xmlTimeline = parseAdobeConnectXml(xmlText, foundEntries);
+        populateFlvDropdowns();
+        updateXmlSyncUI();
+        updateFFmpegCommand();
+        updateWasmReadyState();
+
+        const skippedMsg = xmlTimeline.skippedStreamsCount > 0
+          ? ` (${xmlTimeline.skippedStreamsCount} فایل خالی یا فقط-وب‌کم حذف شد)`
+          : '';
+
+        if (statusBar && statusText) {
+          statusBar.classList.remove('hidden');
+          statusText.textContent = zipName
+            ? `فایل ${zipName} آماده است — ${detectedFlvFiles.length} فایل FLV شناسایی شد${skippedMsg}.`
+            : `${detectedFlvFiles.length} فایل FLV آماده ادغام است${skippedMsg}.`;
+        }
+
+        showToast('فایل‌های کلاس با موفقیت بررسی و آماده شدند!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('خطا در خواندن فایل ZIP. لطفاً مطمئن شوید فایل سالم و کامل دانلود شده است.', 'error');
+        resetMergerFiles();
+      }
     }
 
-    function populateFlvDropdowns(flvList, fromZip) {
+    function clearWasmResultUI() {
+      if (lastWasmObjectUrl) {
+        URL.revokeObjectURL(lastWasmObjectUrl);
+        lastWasmObjectUrl = null;
+      }
+      const resultBox = document.getElementById('wasm-result-box');
+      const progressBox = document.getElementById('wasm-progress-box');
+      const previewVideo = document.getElementById('wasm-preview-video');
+      const mkvNote = document.getElementById('wasm-mkv-note');
+      if (resultBox) resultBox.classList.add('hidden');
+      if (progressBox) progressBox.classList.add('hidden');
+      if (previewVideo) {
+        previewVideo.src = '';
+        previewVideo.classList.add('hidden');
+      }
+      if (mkvNote) mkvNote.classList.add('hidden');
+    }
+
+    function resetMergerFiles() {
+      if (isWasmMerging) {
+        showToast('در حین ساخت ویدیو نمی‌توان فایل‌ها را پاک کرد.', 'error');
+        return;
+      }
+
+      detectedFlvFiles = [];
+      loadedFileSources = new Map();
+      xmlTimeline = { available: false, totalDurationMs: 0, videos: [], audios: [], skippedStreamsCount: 0 };
+
+      const statusBar = document.getElementById('zip-status-bar');
+      const manualWarn = document.getElementById('manual-selection-warning');
+      const multiWarn = document.getElementById('multi-video-reencode-warning');
+      const largeWarn = document.getElementById('wasm-large-file-warning');
+      const offsetInput = document.getElementById('audio-offset-input');
+
+      if (statusBar) statusBar.classList.add('hidden');
+      if (manualWarn) manualWarn.classList.add('hidden');
+      if (multiWarn) multiWarn.classList.add('hidden');
+      if (largeWarn) largeWarn.classList.add('hidden');
+      if (offsetInput) offsetInput.value = '0';
+
+      clearWasmResultUI();
+      populateFlvDropdowns();
+      updateXmlSyncUI();
+      updateFFmpegCommand();
+      updateWasmReadyState();
+    }
+
+    function populateFlvDropdowns() {
       const videoSelect = document.getElementById('video-file-select');
       const audioSelect = document.getElementById('audio-file-select');
+      const manualWarn = document.getElementById('manual-selection-warning');
+      if (!videoSelect || !audioSelect) return;
 
       videoSelect.innerHTML = '';
       audioSelect.innerHTML = '';
 
-      let bestVideo = '';
-      let bestVideoSize = -1;
-      let bestAudio = '';
-      let bestAudioSize = -1;
-      let largestFile = '';
-      let maxSize = -1;
-
-      flvList.forEach((name) => {
-        const lower = name.toLowerCase();
-        const isScreen = lower.includes('screenshare');
-        const isVoip = lower.includes('cameravoip') || lower.includes('voip');
-        const meta = loadedFileSources.get(name);
-        const size = meta ? meta.size : 0;
-        const sizeLabel = size > 0 ? ` (${formatBytes(size)})` : '';
-
-        if (size > maxSize) {
-          maxSize = size;
-          largestFile = name;
-        }
-        if (isScreen && size >= bestVideoSize) {
-          bestVideo = name;
-          bestVideoSize = size;
-        }
-        if (isVoip && size >= bestAudioSize) {
-          bestAudio = name;
-          bestAudioSize = size;
-        }
-
-        const vOpt = document.createElement('option');
-        vOpt.value = name;
-        vOpt.textContent = (isScreen ? `★ ${name}` : name) + sizeLabel;
-        videoSelect.appendChild(vOpt);
-
-        const aOpt = document.createElement('option');
-        aOpt.value = name;
-        aOpt.textContent = (isVoip ? `★ ${name}` : name) + sizeLabel;
-        audioSelect.appendChild(aOpt);
-      });
-
-      if (!bestVideo && largestFile) bestVideo = largestFile;
-      if (bestVideo) videoSelect.value = bestVideo;
-      if (bestAudio) audioSelect.value = bestAudio;
-
-      const statusBar = document.getElementById('zip-status-bar');
-      const statusText = document.getElementById('zip-status-text');
-      statusText.textContent = xmlTimeline.available
-        ? 'فایل کلاس شناسایی شد و صدا و تصویر به صورت خودکار هماهنگ شدند.'
-        : 'فایل کلاس شناسایی شد و آماده ساخت ویدیو است.';
-      statusBar.classList.remove('hidden');
-
-      const wasmBtn = document.getElementById('btn-start-wasm-merge');
-      const wasmLabel = document.getElementById('btn-wasm-label');
-      if (wasmBtn && wasmLabel) {
-        wasmBtn.disabled = false;
-        wasmLabel.textContent = 'شروع ساخت ویدیو';
+      if (detectedFlvFiles.length === 0) {
+        videoSelect.innerHTML = '<option value="screenshare_1.flv">screenshare_1.flv (پیش‌فرض)</option>';
+        audioSelect.innerHTML = '<option value="cameraVoip_1.flv">cameraVoip_1.flv (پیش‌فرض)</option>';
+        if (manualWarn) manualWarn.classList.add('hidden');
+        return;
       }
 
-      updateFFmpegCommand();
-      showToast('فایل کلاس آماده است! حالا دکمه ساخت ویدیو را بزنید.', 'success');
+      detectedFlvFiles.forEach((f) => {
+        const label = `${f.name} (${formatBytes(f.size)})`;
+        const optV = document.createElement('option');
+        optV.value = f.name;
+        optV.textContent = label;
+        videoSelect.appendChild(optV);
+
+        const optA = document.createElement('option');
+        optA.value = f.name;
+        optA.textContent = label;
+        audioSelect.appendChild(optA);
+      });
+
+      let bestVideo = null;
+      let bestAudio = null;
+      let uncertainSelection = false;
+
+      if (xmlTimeline.available) {
+        bestVideo = xmlTimeline.videos.reduce((a, b) => ((b.size || 0) > (a.size || 0) ? b : a), xmlTimeline.videos[0]);
+        bestAudio = xmlTimeline.audios.reduce((a, b) => ((b.size || 0) > (a.size || 0) ? b : a), xmlTimeline.audios[0]);
+      } else {
+        const screenCandidates = detectedFlvFiles.filter((f) => f.name.toLowerCase().includes('screenshare') && f.hasVideo);
+        const audioCandidates = detectedFlvFiles.filter(
+          (f) => (f.name.toLowerCase().includes('cameravoip') || f.name.toLowerCase().includes('voip')) && f.hasAudio
+        );
+
+        if (screenCandidates.length > 0) {
+          bestVideo = screenCandidates.reduce((a, b) => (b.size > a.size ? b : a), screenCandidates[0]);
+        } else {
+          const videoOnlyCandidates = detectedFlvFiles.filter((f) => f.hasVideo && !f.name.toLowerCase().includes('voip'));
+          if (videoOnlyCandidates.length > 0) {
+            bestVideo = videoOnlyCandidates.reduce((a, b) => (b.size > a.size ? b : a), videoOnlyCandidates[0]);
+          }
+          uncertainSelection = true;
+        }
+
+        if (audioCandidates.length > 0) {
+          bestAudio = audioCandidates.reduce((a, b) => (b.size > a.size ? b : a), audioCandidates[0]);
+        } else {
+          const fallbackAudios = detectedFlvFiles.filter((f) => f.hasAudio && (!bestVideo || f.name !== bestVideo.name));
+          if (fallbackAudios.length > 0) {
+            bestAudio = fallbackAudios.reduce((a, b) => (b.size > a.size ? b : a), fallbackAudios[0]);
+          }
+          uncertainSelection = true;
+        }
+
+        if (!bestVideo) bestVideo = detectedFlvFiles[0];
+        if (!bestAudio) bestAudio = detectedFlvFiles.find((f) => f.name !== bestVideo.name) || detectedFlvFiles[0];
+      }
+
+      if (bestVideo) videoSelect.value = bestVideo.name;
+      if (bestAudio) audioSelect.value = bestAudio.name;
+
+      if (manualWarn) {
+        manualWarn.classList.toggle('hidden', !uncertainSelection);
+      }
     }
 
     function updateXmlSyncUI() {
+      const toggleWrap = document.getElementById('xml-sync-toggle-wrap');
+      const toggleInput = document.getElementById('xml-auto-sync-toggle');
       const badge = document.getElementById('xml-sync-badge');
       const desc = document.getElementById('xml-sync-desc');
-      const toggleWrap = document.getElementById('xml-sync-toggle-wrap');
-      const toggle = document.getElementById('xml-auto-sync-toggle');
-      const details = document.getElementById('xml-timeline-details');
-      const listEl = document.getElementById('xml-timeline-list');
+      const timelineDetails = document.getElementById('xml-timeline-details');
+      const timelineList = document.getElementById('xml-timeline-list');
+      const videoSelect = document.getElementById('video-file-select');
+      const audioSelect = document.getElementById('audio-file-select');
+
+      if (!toggleInput) return;
 
       if (xmlTimeline.available) {
-        badge.classList.remove('hidden');
         toggleWrap.classList.remove('opacity-40', 'pointer-events-none');
-        toggle.checked = true;
+        toggleInput.checked = true;
+        badge.classList.remove('hidden');
+        desc.textContent = `شناسایی خودکار فعال: ${xmlTimeline.videos.length} بخش تصویر و ${xmlTimeline.audios.length} بخش صدا بر اساس زمان‌بندی XML ترکیب می‌شوند.`;
 
-        const vCount = xmlTimeline.videos.length;
-        const aCount = xmlTimeline.audios.length;
-        desc.textContent = `${vCount} بخش تصویر و ${aCount} بخش صدا با زمان‌بندی دقیق شناسایی شدند و به صورت خودکار هماهنگ می‌شوند.`;
+        timelineDetails.classList.remove('hidden');
+        const rows = [];
+        xmlTimeline.videos.forEach((v) => {
+          rows.push(`<div class="text-indigo-300">[VIDEO] ${escapeHtml(v.name)} — start: ${(v.startMs / 1000).toFixed(2)}s (inner: ${(v.firstVideoTsMs / 1000).toFixed(2)}s)</div>`);
+        });
+        xmlTimeline.audios.forEach((a) => {
+          rows.push(`<div class="text-emerald-300">[AUDIO] ${escapeHtml(a.name)} — start: ${(a.startMs / 1000).toFixed(2)}s (inner: ${(a.firstAudioTsMs / 1000).toFixed(2)}s)</div>`);
+        });
+        timelineList.innerHTML = rows.join('');
 
-        listEl.innerHTML = '';
-        xmlTimeline.videos.forEach((v, i) => {
-          const row = document.createElement('div');
-          row.className = 'text-cyan-300';
-          row.textContent = `[Video #${i + 1}] ${v.name}  @ ${formatTime(v.startMs / 1000)} (${v.startMs}ms)`;
-          listEl.appendChild(row);
-        });
-        xmlTimeline.audios.forEach((a, i) => {
-          const row = document.createElement('div');
-          row.className = 'text-indigo-300';
-          row.textContent = `[Audio #${i + 1}] ${a.name}  @ ${formatTime(a.startMs / 1000)} (${a.startMs}ms)`;
-          listEl.appendChild(row);
-        });
-        details.classList.remove('hidden');
+        if (videoSelect) videoSelect.disabled = true;
+        if (audioSelect) audioSelect.disabled = true;
       } else {
-        badge.classList.add('hidden');
         toggleWrap.classList.add('opacity-40', 'pointer-events-none');
-        toggle.checked = false;
+        toggleInput.checked = false;
+        badge.classList.add('hidden');
         desc.textContent = 'در صورت انتخاب فایل ZIP کامل، زمان دقیق شروع صدا و تصویر به صورت خودکار تنظیم می‌شود.';
-        details.classList.add('hidden');
-      }
+        timelineDetails.classList.add('hidden');
+        timelineList.innerHTML = '';
 
-      onXmlSyncToggle();
+        if (videoSelect) videoSelect.disabled = false;
+        if (audioSelect) audioSelect.disabled = false;
+      }
     }
 
     function onXmlSyncToggle() {
-      const useAuto = xmlTimeline.available && document.getElementById('xml-auto-sync-toggle').checked;
-      document.getElementById('video-file-select').disabled = useAuto;
-      document.getElementById('audio-file-select').disabled = useAuto;
+      const toggleInput = document.getElementById('xml-auto-sync-toggle');
+      const badge = document.getElementById('xml-sync-badge');
+      const videoSelect = document.getElementById('video-file-select');
+      const audioSelect = document.getElementById('audio-file-select');
+      const enabled = Boolean(toggleInput && toggleInput.checked && xmlTimeline.available);
+
+      if (badge) badge.classList.toggle('hidden', !enabled);
+      if (videoSelect) videoSelect.disabled = enabled;
+      if (audioSelect) audioSelect.disabled = enabled;
+
       updateFFmpegCommand();
+      updateWasmReadyState();
+    }
+
+    function getSelectedCodecMode() {
+      const checked = document.querySelector('input[name="ffmpeg-mode"]:checked');
+      return checked ? checked.value : 'fast';
+    }
+
+    function onCodecModeChange() {
+      normalizeOutputFilenameInput();
+      updateFFmpegCommand();
+    }
+
+    function normalizeOutputFilenameInput() {
+      const input = document.getElementById('output-mp4-input');
+      if (!input) return;
+      const mode = getSelectedCodecMode();
+      input.value = sanitizeOutputFilename(input.value, mode);
     }
 
     function nudgeAudioOffset(delta) {
       const input = document.getElementById('audio-offset-input');
-      const current = parseFloat(input.value) || 0;
-      input.value = (Math.round((current + delta) * 10) / 10).toString();
+      if (!input) return;
+      const cur = parseFloat(input.value) || 0;
+      input.value = (cur + delta).toFixed(1);
       updateFFmpegCommand();
     }
 
     function resetAudioOffset() {
-      document.getElementById('audio-offset-input').value = '0';
+      const input = document.getElementById('audio-offset-input');
+      if (!input) return;
+      input.value = '0';
       updateFFmpegCommand();
     }
 
-    function resetMergerFiles() {
-      detectedFlvFiles = [];
-      loadedFileSources.clear();
-      xmlTimeline = { available: false, totalDurationMs: 0, videos: [], audios: [] };
-      document.getElementById('video-file-select').innerHTML = '<option value="screenshare_1.flv">screenshare_1.flv (پیش‌فرض)</option>';
-      document.getElementById('audio-file-select').innerHTML = '<option value="cameraVoip_1.flv">cameraVoip_1.flv (پیش‌فرض)</option>';
-      document.getElementById('audio-offset-input').value = '0';
-      document.getElementById('zip-status-bar').classList.add('hidden');
-      const wasmBtn = document.getElementById('btn-start-wasm-merge');
-      const wasmLabel = document.getElementById('btn-wasm-label');
-      if (wasmBtn && wasmLabel) {
-        wasmBtn.disabled = true;
-        wasmLabel.textContent = 'ساخت ویدیو (ابتدا فایل ZIP را در مرحله ۱ انتخاب کنید)';
-      }
-      document.getElementById('wasm-result-box').classList.add('hidden');
-      updateXmlSyncUI();
-    }
-
-    function onCodecModeChange() {
-      const mode = document.querySelector('input[name="ffmpeg-mode"]:checked')?.value || 'fast';
-      const outInput = document.getElementById('output-mp4-input');
-      const currentName = (outInput.value || 'final_class').trim();
-      const baseName = currentName.replace(/\.(mp4|mkv)$/i, '') || 'final_class';
-      outInput.value = mode === 'fast' ? `${baseName}.mkv` : `${baseName}.mp4`;
-      updateFFmpegCommand();
-    }
-
-    // ساخت برنامه اجرای FFmpeg (هم برای CMD/BAT و هم برای FFmpeg.wasm)
     function buildFFmpegPlan() {
-      const mode = document.querySelector('input[name="ffmpeg-mode"]:checked')?.value || 'fast';
-      const ext = mode === 'fast' ? '.mkv' : '.mp4';
-      let outputFile = (document.getElementById('output-mp4-input').value || `final_class${ext}`).trim();
-      if (!/\.(mp4|mkv)$/i.test(outputFile)) {
-        outputFile += ext;
-      }
+      const mode = getSelectedCodecMode();
+      const rawOut = document.getElementById('output-mp4-input')?.value || 'final_class';
+      const outputFile = sanitizeOutputFilename(rawOut, mode);
+      const manualOffsetSec = parseFloat(document.getElementById('audio-offset-input')?.value) || 0;
+      const useXmlSync = Boolean(document.getElementById('xml-auto-sync-toggle')?.checked && xmlTimeline.available);
 
-      const manualOffsetSec = parseFloat(document.getElementById('audio-offset-input').value) || 0;
-      const manualOffsetMs = Math.round(manualOffsetSec * 1000);
-      const useAutoXml = xmlTimeline.available && document.getElementById('xml-auto-sync-toggle').checked;
+      const args = ['-y'];
+      const inputFiles = [];
 
-      // حالت ۱: همگام‌سازی خودکار چندتکه‌ای از XML
-      if (useAutoXml) {
+      if (useXmlSync) {
         const videos = xmlTimeline.videos;
         const audios = xmlTimeline.audios;
-        const baseTimeMs = Math.min(...videos.map((v) => v.startMs), ...audios.map((a) => a.startMs));
 
-        const inputFiles = [];
-        const args = ['-y'];
+        // حالت چند فایل تصویر (قطع و وصل شدن اشتراک صفحه)
+        if (videos.length > 1) {
+          const allStarts = [...videos.map((v) => v.startMs), ...audios.map((a) => a.startMs)];
+          const minStartMs = Math.min(...allStarts);
 
-        // اگر فقط یک فایل تصویر داریم
-        if (videos.length === 1) {
-          const v = videos[0];
-          const vStart = v.startMs;
-          inputFiles.push(v.name);
-          args.push('-i', v.name);
+          // بوم سیاه پایه (طول آن با -shortest دقیقاً هم‌زمان با پایان صدای کلاس بسته می‌شود)
+          args.push('-f', 'lavfi', '-i', 'color=c=black:s=1280x720:r=10');
+
+          videos.forEach((v) => {
+            args.push('-i', v.name);
+            inputFiles.push(v.name);
+          });
 
           audios.forEach((a) => {
-            inputFiles.push(a.name);
+            const rawRelMs = Math.round((a.startMs - minStartMs) + manualOffsetSec * 1000);
+            if (rawRelMs < 0) {
+              args.push('-ss', (Math.abs(rawRelMs) / 1000).toFixed(2));
+            }
             args.push('-i', a.name);
+            inputFiles.push(a.name);
           });
 
           const filterParts = [];
-          const mixLabels = [];
+          let prevLabel = '0:v';
 
-          audios.forEach((a, idx) => {
+          videos.forEach((v, idx) => {
             const inputIdx = idx + 1;
-            const relMs = (a.startMs - vStart) + manualOffsetMs;
-            const label = `a${idx}`;
-            if (relMs >= 0) {
-              filterParts.push(`[${inputIdx}:a]adelay=${relMs}|${relMs}[${label}]`);
-            } else {
-              const trimSec = (Math.abs(relMs) / 1000).toFixed(3);
-              filterParts.push(`[${inputIdx}:a]atrim=start=${trimSec},asetpts=PTS-STARTPTS[${label}]`);
-            }
-            mixLabels.push(`[${label}]`);
+            const startSec = Math.max(0, (v.startMs - minStartMs) / 1000);
+            const vLabel = `v${idx}`;
+            const outLabel = `ov${idx}`;
+            // حفظ زمان شروع داخلی فریم‌های FLV (بدون حذف STARTPTS) برای سینک دقیق با XML
+            filterParts.push(
+              `[${inputIdx}:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setpts=PTS+${startSec.toFixed(3)}/TB[${vLabel}]`
+            );
+            filterParts.push(
+              `[${prevLabel}][${vLabel}]overlay=enable='gte(t,${startSec.toFixed(3)})':eof_action=pass:shortest=0[${outLabel}]`
+            );
+            prevLabel = outLabel;
           });
 
-          if (audios.length > 1) {
-            filterParts.push(`${mixLabels.join('')}amix=inputs=${audios.length}:duration=longest:dropout_transition=0:normalize=0[aout]`);
-          } else {
-            filterParts[0] = filterParts[0].replace('[a0]', '[aout]');
+          const audioLabels = [];
+          audios.forEach((a, idx) => {
+            const inputIdx = 1 + videos.length + idx;
+            const rawRelMs = Math.round((a.startMs - minStartMs) + manualOffsetSec * 1000);
+            const aLabel = `a${idx}`;
+            // استفاده از first_pts=0 برای حفظ دقیق سکوت‌های ابتدایی و جلوگیری از شیفت زمان هنگام تغییر نرخ صدا وسط کلاس
+            if (rawRelMs > 0) {
+              filterParts.push(`[${inputIdx}:a]aresample=44100:async=1:first_pts=0,adelay=${rawRelMs}|${rawRelMs}[${aLabel}]`);
+            } else {
+              filterParts.push(`[${inputIdx}:a]aresample=44100:async=1:first_pts=0[${aLabel}]`);
+            }
+            audioLabels.push(`[${aLabel}]`);
+          });
+
+          let finalAudioLabel = audioLabels[0];
+          if (audioLabels.length > 1) {
+            filterParts.push(`${audioLabels.join('')}amix=inputs=${audioLabels.length}:duration=longest:dropout_transition=0:normalize=0[aout]`);
+            finalAudioLabel = '[aout]';
           }
 
           args.push('-filter_complex', filterParts.join(';'));
-          args.push('-map', '0:v:0?', '-map', '[aout]');
-
-          if (mode === 'fast') {
-            args.push('-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', outputFile);
-          } else {
-            args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-c:a', 'aac', '-b:a', '128k', outputFile);
+          args.push('-map', `[${prevLabel}]`, '-map', finalAudioLabel);
+          args.push('-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'ultrafast', '-crf', '24', '-c:a', 'aac', '-b:a', '128k');
+          if (mode === 'compatible') {
+            args.push('-movflags', '+faststart');
           }
+          args.push('-shortest', outputFile);
 
-          return { mode, outputFile, inputFiles, args };
+          return { mode, outputFile, inputFiles, args, isMultiVideoReencode: true };
         }
 
-        // اگر چند فایل تصویر داریم (چندبار قطع و وصل شدن اشتراک صفحه)
-        const totalSec = Math.max(10, Math.ceil((xmlTimeline.totalDurationMs - baseTimeMs) / 1000) + 10);
-        videos.forEach((v) => {
-          inputFiles.push(v.name);
-          args.push('-i', v.name);
-        });
-        audios.forEach((a) => {
-          inputFiles.push(a.name);
-          args.push('-i', a.name);
-        });
+        // یک فایل تصویر + یک یا چند فایل صدا
+        const singleVideo = videos[0];
+        args.push('-i', singleVideo.name);
+        inputFiles.push(singleVideo.name);
 
+        if (audios.length === 1) {
+          const singleAudio = audios[0];
+          const relOffsetSec = (singleAudio.startMs - singleVideo.startMs) / 1000 + manualOffsetSec;
+          if (relOffsetSec > 0.01) {
+            args.push('-itsoffset', relOffsetSec.toFixed(2));
+          } else if (relOffsetSec < -0.01) {
+            args.push('-ss', Math.abs(relOffsetSec).toFixed(2));
+          }
+          args.push('-i', singleAudio.name);
+          inputFiles.push(singleAudio.name);
+          args.push('-map', '0:v:0?', '-map', '1:a:0?');
+
+          if (mode === 'compatible') {
+            args.push('-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'ultrafast', '-crf', '24', '-af', 'aresample=44100:async=1:first_pts=0', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart');
+          } else {
+            args.push('-c:v', 'copy', '-af', 'aresample=44100:async=1:first_pts=0', '-c:a', 'aac', '-b:a', '128k');
+          }
+          args.push(outputFile);
+
+          return { mode, outputFile, inputFiles, args, isMultiVideoReencode: false };
+        }
+
+        // چند فایل صدا همراه یک فایل تصویر
         const filterParts = [];
-        filterParts.push(`color=c=black:s=1280x720:r=10:d=${totalSec}[base]`);
-
-        let prevLabel = 'base';
-        videos.forEach((v, idx) => {
-          const delaySec = Math.max(0, (v.startMs - baseTimeMs) / 1000).toFixed(3);
-          const vLabel = `v${idx}`;
-          const outLabel = idx === videos.length - 1 ? 'vout' : `ov${idx}`;
-          filterParts.push(`[${idx}:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setpts=PTS-STARTPTS+${delaySec}/TB[${vLabel}]`);
-          filterParts.push(`[${prevLabel}][${vLabel}]overlay=eof_action=pass:shortest=0[${outLabel}]`);
-          prevLabel = outLabel;
-        });
-
-        const mixLabels = [];
+        const audioLabels = [];
         audios.forEach((a, idx) => {
-          const inputIdx = videos.length + idx;
-          const relMs = (a.startMs - baseTimeMs) + manualOffsetMs;
-          const label = `a${idx}`;
-          if (relMs >= 0) {
-            filterParts.push(`[${inputIdx}:a]adelay=${relMs}|${relMs}[${label}]`);
-          } else {
-            const trimSec = (Math.abs(relMs) / 1000).toFixed(3);
-            filterParts.push(`[${inputIdx}:a]atrim=start=${trimSec},asetpts=PTS-STARTPTS[${label}]`);
+          const inputIdx = idx + 1;
+          const relMs = Math.round((a.startMs - singleVideo.startMs) + manualOffsetSec * 1000);
+          if (relMs < 0) {
+            args.push('-ss', (Math.abs(relMs) / 1000).toFixed(2));
           }
-          mixLabels.push(`[${label}]`);
+          args.push('-i', a.name);
+          inputFiles.push(a.name);
+
+          const aLabel = `a${idx}`;
+          if (relMs > 0) {
+            filterParts.push(`[${inputIdx}:a]aresample=44100:async=1:first_pts=0,adelay=${relMs}|${relMs}[${aLabel}]`);
+          } else {
+            filterParts.push(`[${inputIdx}:a]aresample=44100:async=1:first_pts=0[${aLabel}]`);
+          }
+          audioLabels.push(`[${aLabel}]`);
         });
 
-        if (audios.length > 1) {
-          filterParts.push(`${mixLabels.join('')}amix=inputs=${audios.length}:duration=longest:dropout_transition=0:normalize=0[aout]`);
-        } else {
-          filterParts[filterParts.length - 1] = filterParts[filterParts.length - 1].replace('[a0]', '[aout]');
-        }
-
+        filterParts.push(`${audioLabels.join('')}amix=inputs=${audioLabels.length}:duration=longest:dropout_transition=0:normalize=0[aout]`);
         args.push('-filter_complex', filterParts.join(';'));
-        args.push('-map', '[vout]', '-map', '[aout]');
-        args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '26', '-c:a', 'aac', '-b:a', '128k', '-shortest', outputFile);
+        args.push('-map', '0:v:0?', '-map', '[aout]');
 
-        return { mode, outputFile, inputFiles, args };
+        if (mode === 'compatible') {
+          args.push('-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'ultrafast', '-crf', '24', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart');
+        } else {
+          args.push('-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k');
+        }
+        args.push(outputFile);
+
+        return { mode, outputFile, inputFiles, args, isMultiVideoReencode: false };
       }
 
-      // حالت ۲: انتخاب دستی یک فایل تصویر و یک فایل صدا
-      const videoFile = document.getElementById('video-file-select').value || 'screenshare_1.flv';
-      const audioFile = document.getElementById('audio-file-select').value || 'cameraVoip_1.flv';
-      const inputFiles = [videoFile, audioFile];
-      const args = ['-y'];
+      // حالت انتخاب دستی
+      const videoFile = document.getElementById('video-file-select')?.value || 'screenshare_1.flv';
+      const audioFile = document.getElementById('audio-file-select')?.value || 'cameraVoip_1.flv';
 
-      if (manualOffsetSec < 0) {
-        args.push('-itsoffset', Math.abs(manualOffsetSec).toFixed(2));
-      }
       args.push('-i', videoFile);
+      inputFiles.push(videoFile);
 
-      if (manualOffsetSec > 0) {
+      if (manualOffsetSec > 0.01) {
         args.push('-itsoffset', manualOffsetSec.toFixed(2));
+      } else if (manualOffsetSec < -0.01) {
+        args.push('-ss', Math.abs(manualOffsetSec).toFixed(2));
       }
+
       args.push('-i', audioFile);
+      inputFiles.push(audioFile);
 
       args.push('-map', '0:v:0?', '-map', '1:a:0?');
-
-      if (mode === 'fast') {
-        args.push('-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', outputFile);
+      if (mode === 'compatible') {
+        args.push('-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'ultrafast', '-crf', '24', '-af', 'aresample=44100:async=1:first_pts=0', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart');
       } else {
-        args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-c:a', 'aac', '-b:a', '128k', outputFile);
+        args.push('-c:v', 'copy', '-af', 'aresample=44100:async=1:first_pts=0', '-c:a', 'aac', '-b:a', '128k');
       }
+      args.push(outputFile);
 
-      return { mode, outputFile, inputFiles, args };
+      return { mode, outputFile, inputFiles, args, isMultiVideoReencode: false };
     }
 
-    function formatCliArgs(args) {
+    function formatPosixCliArgs(args) {
       return args
-        .map((arg) => (/[\s;:\[\]|]/.test(arg) ? `"${arg}"` : arg))
+        .map((arg) => {
+          const s = String(arg);
+          if (/^[a-zA-Z0-9._/:=-]+$/.test(s)) return s;
+          return `'${s.replace(/'/g, `'\\''`)}'`;
+        })
         .join(' ');
     }
 
-    function getFFmpegCommand() {
-      const plan = buildFFmpegPlan();
-      return `ffmpeg ${formatCliArgs(plan.args)}`;
+    function hasUnsafeWindowsBatChars(str) {
+      return /["\r\n&|<>^%!]/.test(String(str || ''));
+    }
+
+    function formatWindowsCliArgs(args, forBatFile = false) {
+      return args
+        .map((arg) => {
+          let s = String(arg);
+          if (forBatFile) {
+            s = s.replace(/%/g, '%%');
+          }
+          if (/[\s;,'|&<>()=]/.test(s)) {
+            return `"${s.replace(/"/g, '')}"`;
+          }
+          return s;
+        })
+        .join(' ');
     }
 
     function updateFFmpegCommand() {
-      const box = document.getElementById('ffmpeg-command-box');
-      if (box) box.textContent = getFFmpegCommand();
+      const plan = buildFFmpegPlan();
+      const cmdBox = document.getElementById('ffmpeg-command-box');
+      if (cmdBox) {
+        cmdBox.textContent = `ffmpeg ${formatPosixCliArgs(plan.args)}`;
+      }
+      const multiWarn = document.getElementById('multi-video-reencode-warning');
+      if (multiWarn) {
+        multiWarn.classList.toggle('hidden', !plan.isMultiVideoReencode);
+      }
     }
 
     function copyFFmpegCommand() {
-      copyToClipboard(getFFmpegCommand(), 'دستور ساخت ویدیو کپی شد!');
+      const cmd = document.getElementById('ffmpeg-command-box')?.textContent || '';
+      if (!cmd) return;
+      copyToClipboard(cmd, 'دستور FFmpeg کپی شد!');
     }
 
-    function triggerTextDownload(content, filename) {
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    function triggerTextDownload(content, filename, mimeType = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1705,400 +2245,452 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function downloadBatFile() {
-      const cmd = getFFmpegCommand();
-      const batContent = [
-        '@echo off',
-        'chcp 65001 >nul',
-        'echo ============================================',
-        'echo   Merging Adobe Connect Audio and Video...',
-        'echo ============================================',
-        '',
-        cmd,
-        '',
-        'echo.',
-        'echo Done! Press any key to close this window.',
-        'pause >nul',
-      ].join('\r\n');
-
-      triggerTextDownload(batContent, 'merge_class.bat');
-      showToast('فایل merge_class.bat دانلود شد!', 'success');
+      // آزادسازی با تأخیر برای جلوگیری از اختلال دانلود در برخی مرورگرها
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
     }
 
     function downloadSmartBatFile() {
-      if (!document.getElementById('smart-bat-consent').checked) {
-        showToast('لطفاً ابتدا تیک موافقت را بزنید.', 'error');
+      const consent = document.getElementById('smart-bat-consent');
+      if (!consent || !consent.checked) {
+        showToast('ابتدا تیک موافقت را فعال کنید.', 'error');
         return;
       }
 
       const plan = buildFFmpegPlan();
-      const cliArgs = formatCliArgs(plan.args);
+      const allPaths = [...plan.inputFiles, plan.outputFile];
+      if (allPaths.some((p) => hasUnsafeWindowsBatChars(p))) {
+        showToast('نام یکی از فایل‌های داخل ZIP حاوی کاراکتر ناامن برای اسکریپت ویندوز است. لطفاً از روش ۱ (داخل مرورگر) استفاده کنید.', 'error');
+        return;
+      }
 
-      const smartBatContent = [
+      const cliArgs = formatWindowsCliArgs(plan.args, true);
+      const lines = [
         '@echo off',
-        'setlocal enabledelayedexpansion',
-        'chcp 65001 >nul',
-        'echo =======================================================',
-        'echo   Smart Adobe Connect Merger (Auto-Check FFmpeg)',
-        'echo =======================================================',
-        '',
+        'setlocal',
+        'cd /d "%~dp0"',
+        'echo ======================================================',
+        'echo   Adobe Connect Video Merger (Windows Smart Script)',
+        'echo ======================================================',
+        'echo.',
         'set "FFMPEG_BIN="',
         'where ffmpeg >nul 2>&1',
-        'if %errorlevel%==0 (',
-        '    set "FFMPEG_BIN=ffmpeg"',
-        ') else (',
-        '    echo FFmpeg not found on this system.',
-        '    echo Installing Gyan.FFmpeg via Windows Winget...',
-        '    winget install -e --id Gyan.FFmpeg --accept-package-agreements --accept-source-agreements',
-        '    echo.',
-        '    echo Locating installed ffmpeg.exe...',
-        '    if exist "%LOCALAPPDATA%\\Microsoft\\WinGet\\Links\\ffmpeg.exe" (',
-        '        set "FFMPEG_BIN=%LOCALAPPDATA%\\Microsoft\\WinGet\\Links\\ffmpeg.exe"',
-        '    ) else (',
-        '        for /r "%LOCALAPPDATA%\\Microsoft\\WinGet\\Packages" %%F in (ffmpeg.exe) do (',
-        '            if exist "%%F" set "FFMPEG_BIN=%%F"',
-        '        )',
-        '    )',
-        ')',
-        '',
-        'if "%FFMPEG_BIN%"=="" (',
-        '    echo [ERROR] Could not locate ffmpeg.exe automatically.',
-        '    echo Please restart CMD or install FFmpeg manually via: winget install Gyan.FFmpeg',
+        'if %errorlevel%==0 set "FFMPEG_BIN=ffmpeg"',
+        'if not defined FFMPEG_BIN (',
+        '  echo FFmpeg not found. Attempting automatic installation via Winget...',
+        '  where winget >nul 2>&1',
+        '  if not %errorlevel%==0 (',
+        '    echo [ERROR] Winget is not available. Please install FFmpeg manually from https://ffmpeg.org',
         '    pause',
         '    exit /b 1',
-        ')',
-        '',
-        'echo Using FFmpeg: "%FFMPEG_BIN%"',
-        `echo Creating "${plan.outputFile}" ...`,
-        `"%FFMPEG_BIN%" ${cliArgs}`,
-        '',
-        'if %errorlevel%==0 (',
-        '    echo.',
-        `    echo [SUCCESS] Video created successfully: "${plan.outputFile}"`,
-        ') else (',
-        '    echo.',
-        '    echo [ERROR] Merge failed. Make sure this .bat file is in the same folder as your .flv files.',
+        '  )',
+        '  winget install --id Gyan.FFmpeg -e --accept-source-agreements --accept-package-agreements',
+        '  for /f "delims=" %%i in (\'dir /s /b "%LOCALAPPDATA%\\Microsoft\\WinGet\\Packages\\*ffmpeg.exe" 2^>nul\') do set "FFMPEG_BIN=%%i"',
+        '  if not defined FFMPEG_BIN set "FFMPEG_BIN=ffmpeg"',
         ')',
         'echo.',
+        'echo Merging class audio and video...',
+        `"%FFMPEG_BIN%" ${cliArgs}`,
+        'if %errorlevel% neq 0 (',
+        '  echo.',
+        '  echo [ERROR] FFmpeg failed. Make sure this .bat file is in the SAME folder as the extracted .flv files.',
+        '  pause',
+        '  exit /b 1',
+        ')',
+        'echo.',
+        `echo [DONE] Video created successfully: ${plan.outputFile}`,
         'pause',
-      ].join('\r\n');
+      ];
 
-      triggerTextDownload(smartBatContent, 'smart_merge_class.bat');
-      showToast('فایل آماده smart_merge_class.bat دانلود شد!', 'success');
+      triggerTextDownload(lines.join('\r\n') + '\r\n', 'smart_merge_class.bat');
+      showToast('فایل smart_merge_class.bat دانلود شد! آن را کنار فایل‌های استخراج‌شده بگذارید و اجرا کنید.', 'success');
     }
 
-    function loadExternalScript(src) {
+    function downloadShFile() {
+      const plan = buildFFmpegPlan();
+      const safeSingleQuotedOut = `'${plan.outputFile.replace(/'/g, `'\\''`)}'`;
+      const cliArgs = formatPosixCliArgs(plan.args);
+
+      const lines = [
+        '#!/usr/bin/env bash',
+        'set -e',
+        'export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"',
+        'cd "$(dirname "$0")"',
+        `OUTPUT_FILE=${safeSingleQuotedOut}`,
+        'echo "======================================================"',
+        'echo "  Adobe Connect Video Merger (macOS / Linux)"',
+        'echo "======================================================"',
+        'if ! command -v ffmpeg >/dev/null 2>&1; then',
+        '  echo "[ERROR] ffmpeg is not installed."',
+        '  echo "  macOS:         brew install ffmpeg"',
+        '  echo "  Ubuntu/Debian: sudo apt update && sudo apt install -y ffmpeg"',
+        '  echo "  Fedora:        sudo dnf install -y ffmpeg"',
+        '  echo "  Arch Linux:    sudo pacman -S ffmpeg"',
+        '  exit 1',
+        'fi',
+        'echo "Merging class audio and video..."',
+        `ffmpeg ${cliArgs}`,
+        'printf "\\n[DONE] Video created successfully: %s\\n" "$OUTPUT_FILE"',
+      ];
+
+      triggerTextDownload(lines.join('\n') + '\n', 'merge_class.sh', 'application/x-sh;charset=utf-8');
+      showToast('فایل merge_class.sh دانلود شد! آن را کنار فایل‌های استخراج‌شده بگذارید و با bash merge_class.sh اجرا کنید.', 'success');
+    }
+
+    // =========================================================================
+    // تب ۲ - روش ۱: ادغام داخل مرورگر با FFmpeg.wasm
+    // =========================================================================
+    function updateWasmReadyState() {
+      const btn = document.getElementById('btn-start-wasm-merge');
+      const label = document.getElementById('btn-wasm-label');
+      const largeWarn = document.getElementById('wasm-large-file-warning');
+      const largeSize = document.getElementById('wasm-large-file-size');
+
+      if (!btn || !label) return;
+
+      if (loadedFileSources.size === 0) {
+        btn.disabled = true;
+        label.textContent = 'ساخت ویدیو (ابتدا فایل ZIP را در مرحله ۱ انتخاب کنید)';
+        if (largeWarn) largeWarn.classList.add('hidden');
+        return;
+      }
+
+      const plan = buildFFmpegPlan();
+      let totalInputBytes = 0;
+      plan.inputFiles.forEach((fName) => {
+        const meta = loadedFileSources.get(fName);
+        if (meta && meta.size) totalInputBytes += meta.size;
+      });
+
+      if (largeWarn && largeSize) {
+        if (totalInputBytes > 400 * 1024 * 1024) {
+          largeSize.textContent = formatBytes(totalInputBytes);
+          largeWarn.classList.remove('hidden');
+        } else {
+          largeWarn.classList.add('hidden');
+        }
+      }
+
+      btn.disabled = isWasmMerging;
+      label.textContent = isWasmMerging
+        ? 'در حال ساخت ویدیو... لطفاً این تب را نبندید'
+        : `شروع ساخت ویدیو (${plan.outputFile})`;
+    }
+
+    function loadScriptOnce(src) {
       return new Promise((resolve, reject) => {
-        if (document.querySelector(`script[src="${src}"]`)) {
+        const existing = document.querySelector(`script[data-dynamic-src="${src}"]`);
+        if (existing && existing.dataset.loaded === 'true') {
           resolve();
           return;
         }
-        const s = document.createElement('script');
-        s.src = src;
-        s.async = true;
-        s.onload = resolve;
-        s.onerror = () => reject(new Error(`Failed to load ${src}`));
-        document.head.appendChild(s);
+        if (existing) existing.remove();
+
+        const script = document.createElement('script');
+        script.src = src;
+        script.dataset.dynamicSrc = src;
+        script.onload = () => {
+          script.dataset.loaded = 'true';
+          resolve();
+        };
+        script.onerror = () => {
+          script.remove();
+          reject(new Error(`Failed to load script: ${src}`));
+        };
+        document.head.appendChild(script);
       });
     }
 
-    async function readSourceAsUint8Array(filename) {
-      const source = loadedFileSources.get(filename);
-      if (!source) throw new Error(`فایل ${filename} در حافظه یافت نشد.`);
-      if (source.type === 'zip') {
-        return await source.entry.async('uint8array');
+    async function fetchAsBlobURL(url, mimeType) {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${url}`);
+      const blob = new Blob([await resp.arrayBuffer()], { type: mimeType });
+      return URL.createObjectURL(blob);
+    }
+
+    // هشدار مهم: بخش loadWasmFFmpeg را تغییر ندهید!
+    // Worker جداگانه از نوع module ساخته می‌شود و هسته حتماً باید از نسخه ESM باشد تا خطای import ندهد.
+    async function loadWasmFFmpeg(onStatus) {
+      if (wasmFFmpegInstance) return wasmFFmpegInstance;
+
+      onStatus('در حال دانلود موتور FFmpeg.wasm (بار اول حدود ۳۰ مگابایت)...', 5);
+      await loadScriptOnce('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js');
+
+      const FFmpegClass = window.FFmpegWASM && window.FFmpegWASM.FFmpeg;
+      if (!FFmpegClass) {
+        throw new Error('FFmpegWASM global was not initialized.');
       }
-      const buf = await source.file.arrayBuffer();
-      return new Uint8Array(buf);
+
+      onStatus('در حال آماده‌سازی هسته ESM و Worker...', 15);
+      const classWorkerURL = await fetchAsBlobURL(
+        'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js',
+        'text/javascript'
+      );
+      const coreURL = await fetchAsBlobURL(
+        'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js',
+        'text/javascript'
+      );
+      const wasmURL = await fetchAsBlobURL(
+        'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm',
+        'application/wasm'
+      );
+
+      const ffmpeg = new FFmpegClass();
+      await ffmpeg.load({ classWorkerURL, coreURL, wasmURL });
+      wasmFFmpegInstance = ffmpeg;
+      return ffmpeg;
+    }
+
+    async function readSourceAsUint8Array(fileKey) {
+      const meta = loadedFileSources.get(fileKey);
+      if (!meta) throw new Error(`فایل ${fileKey} در حافظه یافت نشد.`);
+      if (meta.type === 'zip') {
+        return await meta.entry.async('uint8array');
+      }
+      return new Uint8Array(await meta.file.arrayBuffer());
     }
 
     async function startInBrowserMerge() {
-      const plan = buildFFmpegPlan();
-      const uniqueInputs = Array.from(new Set(plan.inputFiles));
-
-      for (const fname of uniqueInputs) {
-        if (!loadedFileSources.has(fname)) {
-          showToast('لطفاً ابتدا فایل ZIP کلاس را در مرحله ۱ انتخاب کنید.', 'error');
-          return;
-        }
+      if (isWasmMerging) return;
+      if (loadedFileSources.size === 0) {
+        showToast('ابتدا فایل ZIP یا FLVهای کلاس را انتخاب کنید.', 'error');
+        return;
       }
 
-      const btn = document.getElementById('btn-start-wasm-merge');
-      const btnLabel = document.getElementById('btn-wasm-label');
+      const plan = buildFFmpegPlan();
+      let totalInputBytes = 0;
+      plan.inputFiles.forEach((fName) => {
+        const meta = loadedFileSources.get(fName);
+        if (meta && meta.size) totalInputBytes += meta.size;
+      });
+
+      // سقف ایمن ۱.۵ گیگابایت برای جلوگیری از کرش تب مرورگر
+      if (totalInputBytes > 1.5 * 1024 * 1024 * 1024) {
+        showToast('حجم فایل‌های کلاس بالای ۱.۵ گیگابایت است و در رم مرورگر جا نمی‌شود. لطفاً از روش ۲ (ویندوز) یا روش ۳ (مک/لینوکس) استفاده کنید.', 'error');
+        return;
+      }
+
+      isWasmMerging = true;
+      if (filePicker) filePicker.disabled = true;
+      updateWasmReadyState();
+      clearWasmResultUI();
+
       const progressBox = document.getElementById('wasm-progress-box');
       const statusText = document.getElementById('wasm-status-text');
       const percentText = document.getElementById('wasm-percent-text');
       const progressBar = document.getElementById('wasm-progress-bar');
       const logBox = document.getElementById('wasm-log-box');
-      const resultBox = document.getElementById('wasm-result-box');
 
-      btn.disabled = true;
-      btnLabel.textContent = 'در حال ساخت ویدیو...';
-      progressBox.classList.remove('hidden');
-      resultBox.classList.add('hidden');
-      logBox.textContent = '';
-      progressBar.style.width = '5%';
-      percentText.textContent = '5%';
+      if (progressBox) progressBox.classList.remove('hidden');
+      if (logBox) logBox.textContent = '';
 
-      const appendLog = (msg) => {
-        logBox.textContent += msg + '\n';
-        logBox.scrollTop = logBox.scrollHeight;
-      };
+      function setProgress(msg, pct) {
+        if (statusText) statusText.textContent = msg;
+        const safePct = Number.isFinite(pct) ? Math.min(100, Math.max(0, Math.round(pct))) : 0;
+        if (percentText) percentText.textContent = `${safePct}%`;
+        if (progressBar) progressBar.style.width = `${safePct}%`;
+      }
 
-      const writtenFiles = [];
-      const outVirtualName = plan.mode === 'fast' ? 'output.mkv' : 'output.mp4';
+      const writtenTempFiles = [];
+      let ffmpeg = null;
 
       try {
-        if (!wasmFFmpegInstance) {
-          statusText.textContent = 'در حال آماده‌سازی ابزار ساخت ویدیو (فقط بار اول)...';
-          appendLog('Loading @ffmpeg/ffmpeg & @ffmpeg/util...');
-          await loadExternalScript('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js');
-          await loadExternalScript('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd/index.js');
+        ffmpeg = await loadWasmFFmpeg(setProgress);
 
-          const { FFmpeg } = window.FFmpegWASM;
-          const { toBlobURL } = window.FFmpegUtil;
+        const logHandler = ({ message }) => {
+          if (!logBox) return;
+          logBox.textContent += `${message}\n`;
+          if (logBox.textContent.length > 15000) {
+            logBox.textContent = logBox.textContent.slice(-12000);
+          }
+          logBox.scrollTop = logBox.scrollHeight;
+        };
 
-          const ffmpeg = new FFmpeg();
-          ffmpeg.on('log', ({ message }) => appendLog(message));
-          ffmpeg.on('progress', ({ progress }) => {
-            const pct = Math.min(99, Math.max(10, Math.round((progress || 0) * 100)));
-            progressBar.style.width = `${pct}%`;
-            percentText.textContent = `${pct}%`;
+        const progressHandler = ({ progress }) => {
+          if (Number.isFinite(progress) && progress >= 0 && progress <= 1) {
+            const pct = 35 + Math.round(progress * 60);
+            setProgress('در حال ادغام صدا و تصویر...', pct);
+          }
+        };
+
+        ffmpeg.on('log', logHandler);
+        ffmpeg.on('progress', progressHandler);
+
+        try {
+          // نگاشت نام فایل‌های واقعی به نام‌های موقت امن (in_0.flv, in_1.flv, ...)
+          const uniqueInputs = Array.from(new Set(plan.inputFiles));
+          const virtualNameMap = new Map();
+
+          for (let i = 0; i < uniqueInputs.length; i++) {
+            const origName = uniqueInputs[i];
+            const vName = `in_${i}.flv`;
+            virtualNameMap.set(origName, vName);
+            setProgress(`در حال بارگذاری فایل ${i + 1} از ${uniqueInputs.length} در حافظه...`, 20 + Math.round((i / uniqueInputs.length) * 15));
+            const bytes = await readSourceAsUint8Array(origName);
+            await ffmpeg.writeFile(vName, bytes);
+            writtenTempFiles.push(vName);
+          }
+
+          const virtualOut = plan.mode === 'fast' ? 'out.mkv' : 'out.mp4';
+          writtenTempFiles.push(virtualOut);
+
+          const wasmArgs = plan.args.map((arg, idx) => {
+            if (idx === plan.args.length - 1 && arg === plan.outputFile) return virtualOut;
+            if (virtualNameMap.has(arg)) return virtualNameMap.get(arg);
+            return arg;
           });
 
-          const ffmpegBaseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd';
-          const coreBaseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';
-          appendLog('Preparing same-origin Blob URLs for Worker and ESM WASM core...');
+          setProgress('در حال ساخت ویدیوی نهایی...', 35);
+          const exitCode = await ffmpeg.exec(wasmArgs);
+          if (exitCode !== 0) {
+            throw new Error(`FFmpeg exited with code ${exitCode}`);
+          }
 
-          await ffmpeg.load({
-            classWorkerURL: await toBlobURL(`${ffmpegBaseURL}/814.ffmpeg.js`, 'text/javascript'),
-            coreURL: await toBlobURL(`${coreBaseURL}/ffmpeg-core.js`, 'text/javascript'),
-            wasmURL: await toBlobURL(`${coreBaseURL}/ffmpeg-core.wasm`, 'application/wasm'),
-          });
+          setProgress('در حال آماده‌سازی فایل برای دانلود...', 96);
+          const outData = await ffmpeg.readFile(virtualOut);
+          const mimeType = plan.mode === 'fast' ? 'video/x-matroska' : 'video/mp4';
+          const blob = new Blob([outData], { type: mimeType });
+          lastWasmObjectUrl = URL.createObjectURL(blob);
 
-          wasmFFmpegInstance = ffmpeg;
-        }
+          const resultBox = document.getElementById('wasm-result-box');
+          const resultSize = document.getElementById('wasm-result-size');
+          const downloadBtn = document.getElementById('wasm-download-btn');
+          const downloadBtnLabel = document.getElementById('wasm-download-btn-label');
+          const previewVideo = document.getElementById('wasm-preview-video');
+          const mkvNote = document.getElementById('wasm-mkv-note');
 
-        statusText.textContent = 'در حال خواندن فایل‌های صدا و تصویر...';
-        progressBar.style.width = '15%';
-        percentText.textContent = '15%';
+          if (resultSize) resultSize.textContent = formatBytes(blob.size);
+          if (downloadBtn) {
+            downloadBtn.href = lastWasmObjectUrl;
+            downloadBtn.download = plan.outputFile;
+          }
+          if (downloadBtnLabel) downloadBtnLabel.textContent = `دانلود ${plan.outputFile}`;
 
-        const virtualMap = new Map();
-        for (let i = 0; i < uniqueInputs.length; i++) {
-          const origName = uniqueInputs[i];
-          const vName = `in_${i}.flv`;
-          const data = await readSourceAsUint8Array(origName);
-          await wasmFFmpegInstance.writeFile(vName, data);
-          virtualMap.set(origName, vName);
-          writtenFiles.push(vName);
-        }
+          if (plan.mode === 'fast') {
+            if (mkvNote) mkvNote.classList.remove('hidden');
+            if (previewVideo) previewVideo.classList.add('hidden');
+          } else {
+            if (mkvNote) mkvNote.classList.add('hidden');
+            if (previewVideo) {
+              previewVideo.src = lastWasmObjectUrl;
+              previewVideo.classList.remove('hidden');
+            }
+          }
 
-        const wasmArgs = plan.args.map((arg, idx) => {
-          if (idx === plan.args.length - 1) return outVirtualName;
-          return virtualMap.has(arg) ? virtualMap.get(arg) : arg;
-        });
-
-        statusText.textContent = 'در حال ترکیب صدا و تصویر... (لطفاً این تب را نبندید)';
-        appendLog('Running ffmpeg ' + wasmArgs.join(' '));
-
-        const exitCode = await wasmFFmpegInstance.exec(wasmArgs);
-        if (exitCode !== 0) {
-          throw new Error(`ساخت ویدیو با خطا متوقف شد (کد ${exitCode}).`);
-        }
-
-        statusText.textContent = 'در حال آماده‌سازی فایل نهایی برای دانلود...';
-        const outData = await wasmFFmpegInstance.readFile(outVirtualName);
-        writtenFiles.push(outVirtualName);
-
-        if (lastWasmObjectUrl) URL.revokeObjectURL(lastWasmObjectUrl);
-        const mimeType = plan.mode === 'fast' ? 'video/x-matroska' : 'video/mp4';
-        const outBlob = new Blob([outData.buffer], { type: mimeType });
-        lastWasmObjectUrl = URL.createObjectURL(outBlob);
-
-        progressBar.style.width = '100%';
-        percentText.textContent = '100%';
-        statusText.textContent = 'ویدیوی کلاس با موفقیت آماده شد!';
-
-        document.getElementById('wasm-result-title').textContent = 'ویدیوی کلاس آماده دانلود است!';
-        document.getElementById('wasm-download-btn-label').textContent = plan.mode === 'fast'
-          ? 'دانلود ویدیو (MKV)'
-          : 'دانلود ویدیو (MP4)';
-        document.getElementById('wasm-result-size').textContent = formatBytes(outBlob.size);
-
-        const dlBtn = document.getElementById('wasm-download-btn');
-        dlBtn.href = lastWasmObjectUrl;
-        dlBtn.download = plan.outputFile;
-
-        const previewVideo = document.getElementById('wasm-preview-video');
-        const mkvNote = document.getElementById('wasm-mkv-note');
-        if (plan.mode === 'fast') {
-          previewVideo.classList.add('hidden');
-          previewVideo.removeAttribute('src');
-          mkvNote.classList.remove('hidden');
-        } else {
-          mkvNote.classList.add('hidden');
-          previewVideo.src = lastWasmObjectUrl;
-          previewVideo.classList.remove('hidden');
-        }
-
-        resultBox.classList.remove('hidden');
-        showToast('ویدیو آماده شد! روی دکمه دانلود بزنید.', 'success');
-      } catch (err) {
-        appendLog('ERROR: ' + (err?.message || err));
-        statusText.textContent = 'خطا در ساخت ویدیو داخل مرورگر (جزئیات فنی را بررسی کنید).';
-        showToast('خطا در ساخت ویدیو داخل مرورگر. می‌توانید از روش ۲ (فایل آماده ویندوز) استفاده کنید.', 'error');
-      } finally {
-        if (wasmFFmpegInstance) {
-          for (const vf of writtenFiles) {
-            try {
-              await wasmFFmpegInstance.deleteFile(vf);
-            } catch (_) {}
+          if (resultBox) resultBox.classList.remove('hidden');
+          setProgress('ویدیو با موفقیت ساخته شد!', 100);
+          showToast('ویدیوی کلاس آماده دانلود است!', 'success');
+        } finally {
+          try { ffmpeg.off('log', logHandler); } catch (_) {}
+          try { ffmpeg.off('progress', progressHandler); } catch (_) {}
+          for (const tempName of writtenTempFiles) {
+            try { await ffmpeg.deleteFile(tempName); } catch (_) {}
           }
         }
-        btn.disabled = false;
-        btnLabel.textContent = 'شروع ساخت ویدیو';
+      } catch (err) {
+        console.error(err);
+        setProgress('خطا در ساخت ویدیو داخل مرورگر.', 0);
+        showToast('ساخت ویدیو داخل مرورگر با خطا مواجه شد. جزئیات فنی را ببینید یا از روش ۲/۳ استفاده کنید.', 'error');
+      } finally {
+        isWasmMerging = false;
+        if (filePicker) filePicker.disabled = false;
+        updateWasmReadyState();
       }
     }
 
-    updateFFmpegCommand();
-
     // =========================================================================
-    // تب ۳: ضبط مستقیم صفحه و صدا (MediaRecorder API + کیفیت + تایمر خودکار)
+    // تب ۳: ضبط صفحه کلاس (Screen & Audio Recorder)
     // =========================================================================
     const QUALITY_PROFILES = {
-      low: {
-        label: '720p • 15fps • 800kbps',
-        width: 1280,
-        height: 720,
-        frameRate: 15,
-        videoBitsPerSecond: 800000,
-      },
-      balanced: {
-        label: '1080p • 24fps • 2Mbps',
-        width: 1920,
-        height: 1080,
-        frameRate: 24,
-        videoBitsPerSecond: 2000000,
-      },
-      high: {
-        label: '1080p • 30fps • 4.5Mbps',
-        width: 1920,
-        height: 1080,
-        frameRate: 30,
-        videoBitsPerSecond: 4500000,
-      },
+      low: { width: 1280, height: 720, frameRate: 15, videoBitsPerSecond: 800_000, label: '720p • 15fps • 800kbps' },
+      balanced: { width: 1920, height: 1080, frameRate: 24, videoBitsPerSecond: 2_000_000, label: '1080p • 24fps • 2Mbps' },
+      high: { width: 1920, height: 1080, frameRate: 30, videoBitsPerSecond: 4_500_000, label: '1080p • 30fps • 4.5Mbps' },
     };
 
+    let mediaRecorder = null;
     let displayStream = null;
     let micStream = null;
     let audioContext = null;
-    let combinedStream = null;
-    let mediaRecorder = null;
     let recordedChunks = [];
     let recordedBytes = 0;
-    let timerInterval = null;
-    let elapsedSeconds = 0;
-    let autoStopEnabled = false;
-    let remainingSeconds = 0;
-    let stoppedByTimer = false;
-    let lastRecordedObjectUrl = null;
+    let recTimerInterval = null;
+    let recStartTimeMs = 0;
+    let recPausedTotalMs = 0;
+    let recPauseStartedMs = null;
+    let recAutoStopTargetSec = 0;
+    let recStoppedByTimer = false;
+    let recorderHadError = false;
+    let isStartingRecording = false;
+    let lastRecordingUrl = null;
 
-    function getSelectedQuality() {
+    function getSelectedQualityProfile() {
       const val = document.querySelector('input[name="rec-quality"]:checked')?.value || 'balanced';
       return QUALITY_PROFILES[val] || QUALITY_PROFILES.balanced;
     }
 
     function updateQualityCards() {
-      const val = document.querySelector('input[name="rec-quality"]:checked')?.value || 'balanced';
-      const inactive = 'relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer transition';
-      const activeStyles = {
-        low: 'relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-cyan-500/60 bg-cyan-500/10 cursor-pointer transition',
-        balanced: 'relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-indigo-500/60 bg-indigo-500/10 cursor-pointer transition',
-        high: 'relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-violet-500/60 bg-violet-500/10 cursor-pointer transition',
-      };
+      const selected = document.querySelector('input[name="rec-quality"]:checked')?.value || 'balanced';
+      const activeClass = 'relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-indigo-500/60 bg-indigo-500/10 cursor-pointer transition';
+      const inactiveClass = 'relative flex flex-col justify-between gap-2 p-4 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer transition';
 
       ['low', 'balanced', 'high'].forEach((key) => {
         const card = document.getElementById(`quality-card-${key}`);
-        if (card) card.className = key === val ? activeStyles[key] : inactive;
+        if (card) card.className = key === selected ? activeClass : inactiveClass;
       });
 
       const badge = document.getElementById('active-profile-badge');
-      if (badge) badge.textContent = QUALITY_PROFILES[val].label;
+      const profile = QUALITY_PROFILES[selected] || QUALITY_PROFILES.balanced;
+      if (badge) badge.textContent = profile.label;
     }
 
     function toggleAutoStopUI() {
-      const checked = document.getElementById('auto-stop-toggle').checked;
+      const toggle = document.getElementById('auto-stop-toggle');
       const controls = document.getElementById('auto-stop-controls');
-      if (checked) {
+      if (!toggle || !controls) return;
+      if (toggle.checked) {
         controls.classList.remove('opacity-40', 'pointer-events-none');
       } else {
         controls.classList.add('opacity-40', 'pointer-events-none');
       }
     }
 
-    function setAutoStopPreset(totalMinutes) {
-      const hrs = Math.floor(totalMinutes / 60);
-      const mins = totalMinutes % 60;
-      document.getElementById('auto-stop-hours').value = hrs;
-      document.getElementById('auto-stop-minutes').value = mins;
-      showToast(`تایمر روی ${totalMinutes} دقیقه تنظیم شد.`, 'info');
+    function setAutoStopPreset(minutes) {
+      const hrs = Math.floor(minutes / 60);
+      const mins = minutes % 60;
+      const hEl = document.getElementById('auto-stop-hours');
+      const mEl = document.getElementById('auto-stop-minutes');
+      if (hEl) hEl.value = String(hrs);
+      if (mEl) mEl.value = String(mins);
     }
 
-    function showRecorderError(title, desc) {
+    function showRecError(title, desc) {
       const box = document.getElementById('rec-error-box');
-      document.getElementById('rec-error-title').textContent = title;
-      document.getElementById('rec-error-desc').textContent = desc;
-      box.classList.remove('hidden');
+      const t = document.getElementById('rec-error-title');
+      const d = document.getElementById('rec-error-desc');
+      if (t) t.textContent = title;
+      if (d) d.textContent = desc;
+      if (box) box.classList.remove('hidden');
     }
 
-    function hideRecorderError() {
-      document.getElementById('rec-error-box').classList.add('hidden');
+    function hideRecError() {
+      const box = document.getElementById('rec-error-box');
+      if (box) box.classList.add('hidden');
     }
 
-    function setRecorderUIState(state) {
-      const dot = document.getElementById('rec-dot');
-      const label = document.getElementById('rec-status-label');
-      const btnStart = document.getElementById('btn-start-rec');
-      const btnPause = document.getElementById('btn-pause-rec');
-      const btnPauseLabel = document.getElementById('btn-pause-label');
-      const btnStop = document.getElementById('btn-stop-rec');
-      const fieldset = document.getElementById('rec-settings-fieldset');
-      const countdownWrap = document.getElementById('rec-countdown-wrap');
-
-      if (state === 'recording') {
-        dot.className = 'w-3 h-3 rounded-full bg-rose-500 animate-pulse shadow-sm shadow-rose-500';
-        label.textContent = 'REC';
-        label.className = 'text-xs font-extrabold text-rose-400 tracking-wider';
-        btnStart.disabled = true;
-        btnStart.classList.add('opacity-40', 'cursor-not-allowed');
-        btnPause.disabled = false;
-        btnPauseLabel.textContent = 'توقف موقت';
-        btnStop.disabled = false;
-        fieldset.disabled = true;
-      } else if (state === 'paused') {
-        dot.className = 'w-3 h-3 rounded-full bg-amber-400';
-        label.textContent = 'متوقف (موقت)';
-        label.className = 'text-xs font-bold text-amber-300';
-        btnPauseLabel.textContent = 'ادامه ضبط';
-      } else {
-        dot.className = 'w-3 h-3 rounded-full bg-slate-600';
-        label.textContent = 'آماده ضبط';
-        label.className = 'text-xs font-medium text-slate-400';
-        btnStart.disabled = false;
-        btnStart.classList.remove('opacity-40', 'cursor-not-allowed');
-        btnPause.disabled = true;
-        btnPauseLabel.textContent = 'توقف موقت';
-        btnStop.disabled = true;
-        fieldset.disabled = false;
-        countdownWrap.classList.add('hidden');
-        countdownWrap.classList.remove('flex');
+    function resetRecorderPreview() {
+      const preview = document.getElementById('rec-preview');
+      const placeholder = document.getElementById('rec-placeholder');
+      if (preview) {
+        preview.srcObject = null;
+        preview.classList.add('hidden');
       }
+      if (placeholder) placeholder.classList.remove('hidden');
     }
 
-    function cleanupMediaStreams() {
+    function cleanupRecorderResources() {
+      if (recTimerInterval) {
+        clearInterval(recTimerInterval);
+        recTimerInterval = null;
+      }
       if (displayStream) {
         displayStream.getTracks().forEach((t) => t.stop());
         displayStream = null;
@@ -2111,164 +2703,243 @@
         audioContext.close().catch(() => {});
         audioContext = null;
       }
-      combinedStream = null;
+      resetRecorderPreview();
+    }
+
+    function setRecordingUIState(state) {
+      const startBtn = document.getElementById('btn-start-rec');
+      const pauseBtn = document.getElementById('btn-pause-rec');
+      const pauseLabel = document.getElementById('btn-pause-label');
+      const stopBtn = document.getElementById('btn-stop-rec');
+      const fieldset = document.getElementById('rec-settings-fieldset');
+      const dot = document.getElementById('rec-dot');
+      const statusLabel = document.getElementById('rec-status-label');
+      const countdownWrap = document.getElementById('rec-countdown-wrap');
+
+      if (state === 'recording') {
+        if (startBtn) startBtn.disabled = true;
+        if (pauseBtn) pauseBtn.disabled = false;
+        if (pauseLabel) pauseLabel.textContent = 'توقف موقت';
+        if (stopBtn) stopBtn.disabled = false;
+        if (fieldset) fieldset.disabled = true;
+        if (dot) dot.className = 'w-3 h-3 rounded-full bg-rose-500 animate-pulse';
+        if (statusLabel) {
+          statusLabel.textContent = 'در حال ضبط...';
+          statusLabel.className = 'text-xs font-semibold text-rose-400';
+        }
+        if (countdownWrap) {
+          countdownWrap.classList.toggle('hidden', recAutoStopTargetSec <= 0);
+          countdownWrap.classList.toggle('flex', recAutoStopTargetSec > 0);
+        }
+      } else if (state === 'paused') {
+        if (pauseLabel) pauseLabel.textContent = 'ادامه ضبط';
+        if (dot) dot.className = 'w-3 h-3 rounded-full bg-amber-400';
+        if (statusLabel) {
+          statusLabel.textContent = 'متوقف (موقت)';
+          statusLabel.className = 'text-xs font-semibold text-amber-300';
+        }
+      } else {
+        if (startBtn) startBtn.disabled = false;
+        if (pauseBtn) pauseBtn.disabled = true;
+        if (pauseLabel) pauseLabel.textContent = 'توقف موقت';
+        if (stopBtn) stopBtn.disabled = true;
+        if (fieldset) fieldset.disabled = false;
+        if (dot) dot.className = 'w-3 h-3 rounded-full bg-slate-600';
+        if (statusLabel) {
+          statusLabel.textContent = 'آماده ضبط';
+          statusLabel.className = 'text-xs font-medium text-slate-400';
+        }
+        if (countdownWrap) {
+          countdownWrap.classList.add('hidden');
+          countdownWrap.classList.remove('flex');
+        }
+      }
+    }
+
+    function updateRecorderTimerDisplay() {
+      if (!recStartTimeMs) return;
+      const now = Date.now();
+      const currentPauseMs = recPauseStartedMs ? (now - recPauseStartedMs) : 0;
+      const elapsedSec = Math.max(0, Math.floor((now - recStartTimeMs - recPausedTotalMs - currentPauseMs) / 1000));
+
+      const timerEl = document.getElementById('rec-timer');
+      if (timerEl) timerEl.textContent = formatTime(elapsedSec);
+
+      if (recAutoStopTargetSec > 0) {
+        const remaining = Math.max(0, recAutoStopTargetSec - elapsedSec);
+        const cdEl = document.getElementById('rec-countdown');
+        if (cdEl) cdEl.textContent = formatTime(remaining);
+        if (remaining <= 0 && mediaRecorder && mediaRecorder.state !== 'inactive') {
+          stopRecording(true);
+        }
+      }
     }
 
     async function startRecording() {
-      hideRecorderError();
+      if (isStartingRecording || (mediaRecorder && mediaRecorder.state !== 'inactive')) return;
+      isStartingRecording = true;
 
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-        showRecorderError(
-          'مرورگر شما از ضبط صفحه پشتیبانی نمی‌کند',
-          'لطفاً از نسخه جدید مرورگرهای Chrome، Edge یا Firefox استفاده کنید.'
-        );
+      const startBtn = document.getElementById('btn-start-rec');
+      if (startBtn) startBtn.disabled = true;
+      hideRecError();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || typeof MediaRecorder === 'undefined') {
+        showRecError('مرورگر پشتیبانی نمی‌کند', 'مرورگر شما از قابلیت ضبط صفحه (getDisplayMedia / MediaRecorder) پشتیبانی نمی‌کند. لطفاً از Chrome یا Edge نسخه جدید استفاده کنید.');
+        if (startBtn) startBtn.disabled = false;
+        isStartingRecording = false;
         return;
       }
 
-      autoStopEnabled = document.getElementById('auto-stop-toggle').checked;
-      if (autoStopEnabled) {
-        const hrs = parseInt(document.getElementById('auto-stop-hours').value, 10) || 0;
-        const mins = parseInt(document.getElementById('auto-stop-minutes').value, 10) || 0;
-        remainingSeconds = (hrs * 3600) + (mins * 60);
-        if (remainingSeconds <= 0) {
-          showToast('زمان تایمر توقف خودکار باید بیشتر از صفر باشد.', 'error');
-          return;
-        }
-      } else {
-        remainingSeconds = 0;
-      }
+      const profile = getSelectedQualityProfile();
+      const wantSystemAudio = Boolean(document.getElementById('rec-audio-system')?.checked);
+      const wantMic = Boolean(document.getElementById('rec-audio-mic')?.checked);
 
-      const profile = getSelectedQuality();
-      const wantSystemAudio = document.getElementById('rec-audio-system').checked;
-      const wantMicAudio = document.getElementById('rec-audio-mic').checked;
+      const autoStopEnabled = Boolean(document.getElementById('auto-stop-toggle')?.checked);
+      const hrs = Math.max(0, parseInt(document.getElementById('auto-stop-hours')?.value || '0', 10) || 0);
+      const mins = Math.max(0, parseInt(document.getElementById('auto-stop-minutes')?.value || '0', 10) || 0);
+      recAutoStopTargetSec = autoStopEnabled ? (hrs * 3600 + mins * 60) : 0;
+
+      if (autoStopEnabled && recAutoStopTargetSec <= 0) {
+        showToast('لطفاً زمان معتبری برای تایمر توقف خودکار وارد کنید.', 'error');
+        if (startBtn) startBtn.disabled = false;
+        isStartingRecording = false;
+        return;
+      }
 
       try {
         displayStream = await navigator.mediaDevices.getDisplayMedia({
           video: {
             width: { ideal: profile.width },
             height: { ideal: profile.height },
-            frameRate: { ideal: profile.frameRate, max: profile.frameRate },
+            frameRate: { ideal: profile.frameRate },
           },
           audio: wantSystemAudio,
         });
 
-        const tracks = [...displayStream.getVideoTracks()];
-        const sysAudioTracks = displayStream.getAudioTracks();
-
-        if (wantSystemAudio && sysAudioTracks.length === 0) {
-          showToast('توجه: صدای تب انتخاب نشد! اگر صدای کلاس را می‌خواهید، ضبط را قطع کنید و دوباره با تیک Share tab audio شروع کنید.', 'error');
+        const videoTracks = displayStream.getVideoTracks();
+        if (!videoTracks.length) {
+          throw new Error('هیچ جریان تصویری انتخاب نشد.');
         }
 
-        if (wantMicAudio) {
+        const preview = document.getElementById('rec-preview');
+        const placeholder = document.getElementById('rec-placeholder');
+        if (preview) {
+          preview.srcObject = displayStream;
+          preview.classList.remove('hidden');
+        }
+        if (placeholder) placeholder.classList.add('hidden');
+
+        // ترکیب صدای سیستم و میکروفون در صورت نیاز
+        const sysAudioTracks = wantSystemAudio ? displayStream.getAudioTracks() : [];
+        let finalAudioTracks = [];
+
+        if (wantMic) {
           try {
-            micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          } catch (micErr) {
-            showToast('دسترسی به میکروفون داده نشد؛ ضبط بدون میکروفون ادامه می‌یابد.', 'error');
+            micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          } catch (_) {
+            showToast('دسترسی به میکروفون داده نشد؛ ضبط بدون میکروفون ادامه می‌یابد.', 'info');
+            micStream = null;
           }
         }
 
         const micAudioTracks = micStream ? micStream.getAudioTracks() : [];
 
         if (sysAudioTracks.length > 0 && micAudioTracks.length > 0) {
-          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          audioContext = new AudioCtx();
+          await audioContext.resume();
           const dest = audioContext.createMediaStreamDestination();
-          audioContext.createMediaStreamSource(new MediaStream(sysAudioTracks)).connect(dest);
-          audioContext.createMediaStreamSource(new MediaStream(micAudioTracks)).connect(dest);
-          dest.stream.getAudioTracks().forEach((t) => tracks.push(t));
+
+          const sysSource = audioContext.createMediaStreamSource(new MediaStream(sysAudioTracks));
+          sysSource.connect(dest);
+
+          const micSource = audioContext.createMediaStreamSource(new MediaStream(micAudioTracks));
+          micSource.connect(dest);
+
+          finalAudioTracks = dest.stream.getAudioTracks();
         } else if (sysAudioTracks.length > 0) {
-          sysAudioTracks.forEach((t) => tracks.push(t));
+          finalAudioTracks = sysAudioTracks;
         } else if (micAudioTracks.length > 0) {
-          micAudioTracks.forEach((t) => tracks.push(t));
+          finalAudioTracks = micAudioTracks;
+        } else if (wantSystemAudio) {
+          showToast('هشدار: صدای تب انتخاب نشد (تیک Share tab audio روشن نبود). ویدیو بدون صدا ضبط می‌شود.', 'info');
         }
 
-        combinedStream = new MediaStream(tracks);
+        const combinedStream = new MediaStream([...videoTracks, ...finalAudioTracks]);
 
-        const preview = document.getElementById('rec-preview');
-        const placeholder = document.getElementById('rec-placeholder');
-        preview.srcObject = displayStream;
-        preview.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-        document.getElementById('rec-result-box').classList.add('hidden');
-
-        recordedChunks = [];
-        recordedBytes = 0;
-        stoppedByTimer = false;
-        document.getElementById('rec-live-size').textContent = '0 MB';
-
-        const mimeOptions = [
+        const mimeCandidates = [
           'video/webm;codecs=vp9,opus',
           'video/webm;codecs=vp8,opus',
           'video/webm',
+          'video/mp4',
         ];
-        const supportedMime = mimeOptions.find((m) => MediaRecorder.isTypeSupported(m)) || '';
-        const recorderOptions = { videoBitsPerSecond: profile.videoBitsPerSecond };
-        if (supportedMime) recorderOptions.mimeType = supportedMime;
+        const supportedMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m));
+        const options = { videoBitsPerSecond: profile.videoBitsPerSecond };
+        if (supportedMime) options.mimeType = supportedMime;
 
-        mediaRecorder = new MediaRecorder(combinedStream, recorderOptions);
+        recordedChunks = [];
+        recordedBytes = 0;
+        recStoppedByTimer = false;
+        recorderHadError = false;
+
+        mediaRecorder = new MediaRecorder(combinedStream, options);
 
         mediaRecorder.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) {
             recordedChunks.push(e.data);
             recordedBytes += e.data.size;
-            document.getElementById('rec-live-size').textContent = formatBytes(recordedBytes);
+            const liveSizeEl = document.getElementById('rec-live-size');
+            if (liveSizeEl) liveSizeEl.textContent = formatBytes(recordedBytes);
           }
+        };
+
+        mediaRecorder.onerror = (e) => {
+          recorderHadError = true;
+          console.error('MediaRecorder error:', e);
+          showRecError('خطا حین ضبط ویدیو', 'در جریان ضبط خطایی رخ داد و ضبط متوقف شد. لطفاً دوباره تلاش کنید.');
+          cleanupRecorderResources();
+          setRecordingUIState('idle');
         };
 
         mediaRecorder.onstop = () => {
+          if (recorderHadError) return;
           finalizeRecording();
         };
 
-        displayStream.getVideoTracks()[0].addEventListener('ended', () => {
-          if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-            stopRecording(false);
-          }
-        });
+        // توقف خودکار اگر کاربر از نوار مرورگر روی Stop sharing کلیک کرد
+        if (videoTracks[0]) {
+          videoTracks[0].onended = () => {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+              stopRecording(false);
+            }
+          };
+        }
+
+        const resultBox = document.getElementById('rec-result-box');
+        if (resultBox) resultBox.classList.add('hidden');
+        const liveSizeEl = document.getElementById('rec-live-size');
+        if (liveSizeEl) liveSizeEl.textContent = '0 MB';
+
+        recStartTimeMs = Date.now();
+        recPausedTotalMs = 0;
+        recPauseStartedMs = null;
 
         mediaRecorder.start(1000);
-        elapsedSeconds = 0;
-        document.getElementById('rec-timer').textContent = '00:00:00';
-
-        const countdownWrap = document.getElementById('rec-countdown-wrap');
-        if (autoStopEnabled) {
-          countdownWrap.classList.remove('hidden');
-          countdownWrap.classList.add('flex');
-          document.getElementById('rec-countdown').textContent = formatTime(remainingSeconds);
-        } else {
-          countdownWrap.classList.add('hidden');
-          countdownWrap.classList.remove('flex');
-        }
-
-        clearInterval(timerInterval);
-        timerInterval = setInterval(() => {
-          if (mediaRecorder && mediaRecorder.state === 'recording') {
-            elapsedSeconds++;
-            document.getElementById('rec-timer').textContent = formatTime(elapsedSeconds);
-
-            if (autoStopEnabled) {
-              remainingSeconds--;
-              document.getElementById('rec-countdown').textContent = formatTime(remainingSeconds);
-              if (remainingSeconds <= 0) {
-                stopRecording(true);
-              }
-            }
-          }
-        }, 1000);
-
-        setRecorderUIState('recording');
-        showToast('ضبط کلاس شروع شد!', 'success');
+        setRecordingUIState('recording');
+        updateRecorderTimerDisplay();
+        recTimerInterval = setInterval(updateRecorderTimerDisplay, 500);
+        showToast('ضبط صفحه کلاس آغاز شد!', 'success');
       } catch (err) {
-        cleanupMediaStreams();
+        console.error(err);
+        cleanupRecorderResources();
+        setRecordingUIState('idle');
         if (err && err.name === 'NotAllowedError') {
-          showRecorderError(
-            'مجوز ضبط صفحه داده نشد',
-            'اگر پنجره انتخاب صفحه را بسته‌اید دوباره تلاش کنید و تب کلاس را انتخاب نمایید.'
-          );
+          showToast('انتخاب صفحه لغو شد.', 'info');
         } else {
-          showRecorderError(
-            'خطا در شروع ضبط صفحه',
-            'امکان دسترسی به ضبط صفحه وجود نداشت. لطفاً صفحه را مستقیماً در مرورگر دسکتاپ باز کنید.'
-          );
+          showRecError('خطا در شروع ضبط', err?.message || 'امکان دسترسی به صفحه وجود نداشت.');
         }
+      } finally {
+        isStartingRecording = false;
       }
     }
 
@@ -2276,76 +2947,106 @@
       if (!mediaRecorder) return;
       if (mediaRecorder.state === 'recording') {
         mediaRecorder.pause();
-        setRecorderUIState('paused');
+        recPauseStartedMs = Date.now();
+        setRecordingUIState('paused');
         showToast('ضبط به صورت موقت متوقف شد.', 'info');
       } else if (mediaRecorder.state === 'paused') {
+        if (recPauseStartedMs) {
+          recPausedTotalMs += Date.now() - recPauseStartedMs;
+          recPauseStartedMs = null;
+        }
         mediaRecorder.resume();
-        setRecorderUIState('recording');
+        setRecordingUIState('recording');
         showToast('ضبط ادامه یافت.', 'success');
       }
     }
 
-    function stopRecording(triggeredByTimer = false) {
-      stoppedByTimer = triggeredByTimer;
-      clearInterval(timerInterval);
-
+    function stopRecording(fromTimer = false) {
+      recStoppedByTimer = Boolean(fromTimer);
       if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-        mediaRecorder.stop();
+        try {
+          mediaRecorder.stop();
+        } catch (err) {
+          console.error(err);
+          cleanupRecorderResources();
+          setRecordingUIState('idle');
+        }
+      } else {
+        cleanupRecorderResources();
+        setRecordingUIState('idle');
       }
-      cleanupMediaStreams();
-      setRecorderUIState('idle');
     }
 
     function finalizeRecording() {
-      const preview = document.getElementById('rec-preview');
-      const placeholder = document.getElementById('rec-placeholder');
-      preview.srcObject = null;
-      preview.classList.add('hidden');
-      placeholder.classList.remove('hidden');
+      const actualMime = (mediaRecorder && mediaRecorder.mimeType) || 'video/webm';
+      cleanupRecorderResources();
+      setRecordingUIState('idle');
 
-      if (recordedChunks.length === 0) return;
-
-      if (lastRecordedObjectUrl) {
-        URL.revokeObjectURL(lastRecordedObjectUrl);
+      if (!recordedChunks.length) {
+        showToast('داده‌ای برای ذخیره ضبط نشد.', 'error');
+        return;
       }
 
-      const blob = new Blob(recordedChunks, { type: 'video/webm' });
-      lastRecordedObjectUrl = URL.createObjectURL(blob);
-      const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-      const filename = `adobe-connect-class-${timestamp}.webm`;
+      if (lastRecordingUrl) {
+        URL.revokeObjectURL(lastRecordingUrl);
+        lastRecordingUrl = null;
+      }
+
+      const ext = actualMime.includes('mp4')
+        ? 'mp4'
+        : actualMime.includes('matroska')
+          ? 'mkv'
+          : 'webm';
+
+      const blob = new Blob(recordedChunks, { type: actualMime });
+      lastRecordingUrl = URL.createObjectURL(blob);
+
+      const now = new Date();
+      const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}`;
+      const filename = `adobe-connect-class_${stamp}.${ext}`;
 
       const resultBox = document.getElementById('rec-result-box');
-      const playbackVideo = document.getElementById('rec-playback-video');
+      const fileNameEl = document.getElementById('rec-result-filename');
+      const sizeEl = document.getElementById('rec-result-size');
       const downloadBtn = document.getElementById('rec-download-btn');
+      const downloadLabel = document.getElementById('rec-download-btn-label');
+      const playbackVideo = document.getElementById('rec-playback-video');
 
-      document.getElementById('rec-result-filename').textContent = filename;
-      document.getElementById('rec-result-size').textContent = formatBytes(blob.size);
-      playbackVideo.src = lastRecordedObjectUrl;
-      downloadBtn.href = lastRecordedObjectUrl;
-      downloadBtn.download = filename;
-      resultBox.classList.remove('hidden');
-
-      const shouldAutoDownload = stoppedByTimer
-        ? document.getElementById('auto-download-checkbox').checked
-        : true;
-
-      if (shouldAutoDownload) {
-        const a = document.createElement('a');
-        a.href = lastRecordedObjectUrl;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+      if (fileNameEl) fileNameEl.textContent = filename;
+      if (sizeEl) sizeEl.textContent = formatBytes(blob.size);
+      if (downloadBtn) {
+        downloadBtn.href = lastRecordingUrl;
+        downloadBtn.download = filename;
       }
+      if (downloadLabel) downloadLabel.textContent = `دانلود ویدیو (.${ext})`;
+      if (playbackVideo) playbackVideo.src = lastRecordingUrl;
+      if (resultBox) resultBox.classList.remove('hidden');
 
-      if (stoppedByTimer) {
-        showToast('تایمر به پایان رسید! ضبط خودکار متوقف و ویدیو آماده شد.', 'success');
+      const autoDownload = Boolean(document.getElementById('auto-download-checkbox')?.checked);
+      if (recStoppedByTimer && autoDownload && downloadBtn) {
+        downloadBtn.click();
+        showToast('تایمر به پایان رسید و دانلود خودکار فایل شروع شد!', 'success');
       } else {
-        showToast('ضبط پایان یافت و ویدیو با موفقیت آماده شد!', 'success');
+        showToast('ضبط با موفقیت پایان یافت و آماده دانلود است!', 'success');
       }
     }
 
-    updateQualityCards();
+    // جلوگیری از بسته شدن تصادفی تب حین ضبط یا ساخت ویدیو در مرورگر
+    window.addEventListener('beforeunload', (e) => {
+      const isRecordingActive = Boolean(mediaRecorder && mediaRecorder.state !== 'inactive');
+      if (isWasmMerging || isRecordingActive) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // مقداردهی اولیه هنگام بارگذاری صفحه
+    window.addEventListener('DOMContentLoaded', () => {
+      updateFFmpegCommand();
+      updateQualityCards();
+      toggleAutoStopUI();
+      toggleSmartBatButton();
+    });
   </script>
 </body>
 </html>
